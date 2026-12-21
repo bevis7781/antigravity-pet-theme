@@ -7,6 +7,8 @@
   "description": "Zero-injection animated composer pet and hand-painted watercolor Light/Dark theme plugin for Google Antigravity",
   "scripts": {
     "build": "node scripts/build-companion.mjs",
+    "build:release": "node scripts/build-companion.mjs --self-contained",
+    "build:theme-only": "node scripts/build-companion.mjs --no-overlay",
     "check": "node scripts/check-theme.mjs",
     "install:local": "node scripts/install-local.mjs",
     "import:webm": "node scripts/import-webm.mjs"

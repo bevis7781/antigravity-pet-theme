@@ -315,24 +315,44 @@ async function buildOverlayHtml(clips) {
   console.log(`[build] companion/overlay.html -> ${(fs.statSync(outHtml).size / 1024).toFixed(1)} KiB`);
 }
 
+function cleanOutSidecar() {
+  if (!fs.existsSync(OUT_SIDECAR)) return;
+  const keep = new Set(['sidecar.json', 'launcher.mjs']);
+  for (const entry of fs.readdirSync(OUT_SIDECAR, { withFileTypes: true })) {
+    if (keep.has(entry.name)) continue;
+    fs.rmSync(path.join(OUT_SIDECAR, entry.name), { recursive: true, force: true });
+  }
+}
+
 function buildDotnetOverlay() {
-  if (process.platform !== 'win32' || process.argv.includes('--no-overlay')) return;
+  if (process.platform !== 'win32' || process.argv.includes('--no-overlay')) {
+    if (process.argv.includes('--no-overlay')) cleanOutSidecar();
+    return;
+  }
   const csproj = path.join(ROOT, 'src', 'overlay', 'MistLakeOverlay.csproj');
   if (!fs.existsSync(csproj)) return;
 
-  console.log('[build] Publishing .NET 10 MistLakeOverlay (win-x64)...');
+  const selfContained = process.argv.includes('--self-contained');
+  console.log(
+    `[build] Publishing .NET 10 MistLakeOverlay (win-x64, ${selfContained ? 'self-contained' : 'framework-dependent'})...`
+  );
   const tmpPub = path.join(ROOT, 'src', 'overlay', 'bin', 'publish');
   fs.rmSync(tmpPub, { recursive: true, force: true });
-  execFileSync('dotnet', [
+  const args = [
     'publish', csproj,
     '-c', 'Release',
     '-r', 'win-x64',
-    '--no-self-contained',
+    selfContained ? '--self-contained' : '--no-self-contained',
     '-o', tmpPub,
     '-v', 'minimal',
-  ], { stdio: 'inherit' });
+  ];
+  if (selfContained) {
+    args.push('-p:PublishReadyToRun=false', '-p:DebugType=none', '-p:DebugSymbols=false');
+  }
+  execFileSync('dotnet', args, { stdio: 'inherit' });
 
   fs.mkdirSync(OUT_SIDECAR, { recursive: true });
+  cleanOutSidecar();
   // Copy published runtime binaries while preserving sidecar.json & launcher.mjs
   for (const entry of fs.readdirSync(tmpPub, { withFileTypes: true })) {
     if (entry.name.endsWith('.pdb') || entry.name.endsWith('.xml')) continue;
@@ -352,7 +372,7 @@ function buildDotnetOverlay() {
       fs.copyFileSync(src, dst);
     }
   }
-  console.log(`[build] sidecars/overlay_host/MistLakeOverlay.exe ready!`);
+  console.log(`[build] sidecars/overlay_host/MistLakeOverlay.exe ready (${selfContained ? 'self-contained' : 'framework-dependent'})!`);
 }
 
 async function main() {

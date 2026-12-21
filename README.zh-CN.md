@@ -50,7 +50,32 @@
 
 ## 快速安装
 
-**环境要求**：Node.js 22+ · Windows 10/11 + .NET 10 SDK（仅 60fps 透明浮窗构建需要；纯水彩主题跨平台可用）。
+### 方式一 · 一句话发给 Antigravity 自动安装（最推荐，零编译环境）
+
+无需安装 `.NET SDK`、无需 `git clone`、无需手动找插件目录——[GitHub Releases](https://github.com/bevis7781/antigravity-pet-theme/releases/latest) 提供由 GitHub Actions 公开源码自动构建的**零依赖自包含压缩包**。
+
+直接把下面这句话复制发给你的 **Antigravity**：
+
+```text
+请帮我安装 Mist Lake 插件：从 https://github.com/bevis7781/antigravity-pet-theme/releases/latest 下载最新版本（Windows 下载 mist-lake-owl-win-x64.zip，macOS/Linux 下载 mist-lake-owl-theme-only.zip），直接解压到 ~/.gemini/config/plugins/mist-lake-owl/ 并确保 plugin.json 就在该目录根部，完成后提醒我去 Plugins 里点击 Apply 启用。
+```
+
+安装完成后在 **Antigravity** 中：
+1. 打开 **Plugins → Installed → 澄湖青岚 · Mist Lake**，点击 **Apply** 应用主题；
+2. Windows 10/11 下，水彩小鸟将随官方 Sidecar 自动出现在输入框上沿；
+3. 右键 Windows 右下角系统托盘的**青月图标**，随时勾选开关显隐、是否允许沿输入框跑来跑去、手动锁定日/夜形态、UIA 锁框或重置偏移。
+
+### 方式二 · 手动下载压缩包（免编译）
+
+1. 前往 [Releases 页面](https://github.com/bevis7781/antigravity-pet-theme/releases/latest) 下载：
+   - **Windows 10/11 完整版（水彩主题 + 60fps 宠物）**：`mist-lake-owl-win-x64.zip` *（自包含运行库，免装 .NET）*
+   - **macOS / Linux 纯主题版（水彩主题 + MCP 面板）**：`mist-lake-owl-theme-only.zip`
+2. 解压到 `~/.gemini/config/plugins/mist-lake-owl/`（确保 `plugin.json` 直接在该文件夹内），再到 **Plugins** 中启用。
+
+<details>
+<summary><b>方式三 · 从源码自行编译（开发者）</b></summary>
+
+**环境要求**：Node.js 22+ · Windows 10/11 + .NET 10 SDK（仅编译 Windows 60fps 透明浮窗时需要）。
 
 ```bash
 git clone https://github.com/bevis7781/antigravity-pet-theme.git
@@ -62,10 +87,7 @@ npm run check          # 校验 WCAG AA 对比度、保留名冲突与 SVG 安�
 npm run install:local  # 无锁热同步到 ~/.gemini/config/plugins/mist-lake-owl/
 ```
 
-安装完成后在 **Antigravity** 中：
-1. 打开 **Plugins → Installed → 澄湖青岚 · Mist Lake**，点击 **Apply** 应用主题；
-2. 水彩小鸟将随官方 Sidecar 自动出现在输入框上沿；
-3. 右键 Windows 右下角系统托盘的**青月图标**，随时勾选开关显隐、是否允许沿输入框跑来跑去、手动锁定日/夜形态、UIA 锁框或重置偏移。
+</details>
 
 ### 常用控制与进阶玩法
 

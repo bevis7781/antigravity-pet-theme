@@ -50,7 +50,32 @@
 
 ## Quick Start
 
-**Requirements**: Node.js 22+ · Windows 10/11 + .NET 10 SDK (for the 60fps transparent overlay; the watercolor themes alone work cross-platform).
+### Option 1 · One-Sentence Install via Antigravity Agent (Recommended)
+
+No `.NET SDK`, no `git clone`, no manual compilation required — our [GitHub Releases](https://github.com/bevis7781/antigravity-pet-theme/releases/latest) ship a self-contained Windows x64 archive built transparently by GitHub Actions.
+
+Just paste this sentence into **Antigravity**:
+
+```text
+Install the Mist Lake plugin from https://github.com/bevis7781/antigravity-pet-theme/releases/latest: download mist-lake-owl-win-x64.zip on Windows (or mist-lake-owl-theme-only.zip on macOS/Linux), extract it directly into ~/.gemini/config/plugins/mist-lake-owl/ so plugin.json sits at ~/.gemini/config/plugins/mist-lake-owl/plugin.json, and let me know when it's ready to enable in Plugins.
+```
+
+Then in **Antigravity**:
+1. Open **Plugins → Installed → 澄湖青岚 · Mist Lake** and click **Apply**.
+2. On Windows 10/11, the watercolor bird automatically perches on your composer rim via the official Sidecar.
+3. Right-click the **crescent tray icon** in the Windows system tray to toggle visibility, roaming patrol, Day/Night lock, UIA lock, or reset position.
+
+### Option 2 · Manual Download (Zero Build Tools)
+
+1. Download from [Releases](https://github.com/bevis7781/antigravity-pet-theme/releases/latest):
+   - **Windows 10/11 (Full — Themes + 60fps Pet)**: `mist-lake-owl-win-x64.zip` *(self-contained; no .NET Runtime needed)*
+   - **macOS / Linux (Themes + MCP Panel)**: `mist-lake-owl-theme-only.zip`
+2. Extract all files into `~/.gemini/config/plugins/mist-lake-owl/` (make sure `plugin.json` is directly inside that folder), then apply the theme in **Plugins**.
+
+<details>
+<summary><b>Option 3 · Build from Source (Developers)</b></summary>
+
+**Requirements**: Node.js 22+ · Windows 10/11 + .NET 10 SDK (only for compiling the native Windows overlay).
 
 ```bash
 git clone https://github.com/bevis7781/antigravity-pet-theme.git
@@ -62,10 +87,7 @@ npm run check          # Verifies WCAG AA contrast, SVG safety, and theme schema
 npm run install:local  # Lock-free hot-sync to ~/.gemini/config/plugins/mist-lake-owl/
 ```
 
-Then in **Antigravity**:
-1. Open **Plugins → Installed → 澄湖青岚 · Mist Lake** and click **Apply**.
-2. Your watercolor bird automatically appears on the composer top edge via the official Sidecar.
-3. Right-click the **crescent tray icon** in the Windows system tray to toggle visibility, roaming patrol, Day/Night lock, UIA lock, or reset position.
+</details>
 
 ### Controls & Customization
 

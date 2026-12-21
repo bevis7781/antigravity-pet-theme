@@ -1,10 +1,14 @@
-name: Build & Verify Mist Lake Plugin
+name: Build & Release Mist Lake Plugin
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-windows:
@@ -23,20 +27,76 @@ jobs:
       - name: Install Node build dependencies
         run: npm ci
 
-      - name: Build companion bundles & .NET 10 transparent overlay
-        run: npm run build
+      - name: Build cross-platform theme-only bundle (macOS / Linux / Windows)
+        run: npm run build:theme-only
 
-      - name: Run theme WCAG contrast & asset safety checks
+      - name: Run theme WCAG contrast & asset safety checks (theme-only)
         run: npm run check
 
-      - name: Package portable Windows plugin archive
+      - name: Package cross-platform theme-only archive
         shell: pwsh
         run: |
-          Compress-Archive -Path plugins/mist-lake-owl/* -DestinationPath mist-lake-owl-win-x64.zip -Force
+          New-Item -ItemType Directory -Force -Path dist/stage-theme | Out-Null
+          Copy-Item -Path plugins/mist-lake-owl/* -Destination dist/stage-theme -Recurse -Force
+          Copy-Item -Path LICENSE, THIRD-PARTY-NOTICES.md -Destination dist/stage-theme -Force
+          Compress-Archive -Path dist/stage-theme/* -DestinationPath dist/mist-lake-owl-theme-only.zip -Force
 
-      - name: Upload built plugin artifact
+      - name: Build self-contained Windows x64 full bundle (zero .NET runtime needed)
+        run: npm run build:release
+
+      - name: Run theme WCAG contrast & asset safety checks (full)
+        run: npm run check
+
+      - name: Package self-contained Windows x64 full archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/stage-win | Out-Null
+          Copy-Item -Path plugins/mist-lake-owl/* -Destination dist/stage-win -Recurse -Force
+          Copy-Item -Path LICENSE, THIRD-PARTY-NOTICES.md -Destination dist/stage-win -Force
+          Compress-Archive -Path dist/stage-win/* -DestinationPath dist/mist-lake-owl-win-x64.zip -Force
+          $hashes = Get-ChildItem dist/*.zip | Sort-Object Name | ForEach-Object {
+            $h = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower()
+            "$h  $($_.Name)"
+          }
+          Set-Content -Path dist/SHA256SUMS.txt -Value $hashes -Encoding ascii
+          Get-ChildItem dist/*.zip, dist/SHA256SUMS.txt | Select-Object Name, Length
+
+      - name: Upload built plugin artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: mist-lake-owl-win-x64
-          path: mist-lake-owl-win-x64.zip
+          name: mist-lake-owl-release-packages
+          path: |
+            dist/mist-lake-owl-win-x64.zip
+            dist/mist-lake-owl-theme-only.zip
+            dist/SHA256SUMS.txt
           retention-days: 14
+
+      - name: Publish GitHub Release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $template = @'
+          ## Mist Lake · Antigravity Pet & Theme (__TAG__)
+
+          Zero-injection 60fps watercolor composer pet + Light & Dark watercolor themes for Google Antigravity.
+
+          ### Included Archives (Built transparently by GitHub Actions)
+          - **`mist-lake-owl-win-x64.zip`** — **Windows 10/11 Full Edition** (Themes + self-contained 60fps WebGL composer pet + optional MCP timeline panel; **no .NET SDK or Runtime required**).
+          - **`mist-lake-owl-theme-only.zip`** — **macOS / Linux / Windows Theme-Only Edition** (Watercolor Light & Dark themes + optional MCP timeline panel; tiny lightweight bundle).
+          - **`SHA256SUMS.txt`** — SHA-256 verification checksums.
+
+          ### 1-Sentence Install via Antigravity Agent
+          Paste this directly into Antigravity:
+          > Install the Mist Lake plugin from https://github.com/bevis7781/antigravity-pet-theme/releases/latest: download `mist-lake-owl-win-x64.zip` on Windows (or `mist-lake-owl-theme-only.zip` on macOS/Linux), extract it directly into `~/.gemini/config/plugins/mist-lake-owl/` so `plugin.json` sits at `~/.gemini/config/plugins/mist-lake-owl/plugin.json`, and tell me when it's ready to enable in Plugins.
+          '@
+          $notes = $template.Replace('__TAG__', $tag)
+          Set-Content -Path dist/RELEASE_NOTES.md -Value $notes -Encoding utf8
+          gh release create $tag `
+            dist/mist-lake-owl-win-x64.zip `
+            dist/mist-lake-owl-theme-only.zip `
+            dist/SHA256SUMS.txt `
+            --title "Mist Lake · Antigravity Pet & Theme $tag" `
+            --notes-file dist/RELEASE_NOTES.md

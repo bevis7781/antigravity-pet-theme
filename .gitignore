@@ -1,5 +1,6 @@
 # Dependencies & build caches
 node_modules/
+dist/
 src/overlay/bin/
 src/overlay/obj/
 
