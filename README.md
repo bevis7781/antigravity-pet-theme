@@ -11,6 +11,8 @@
 [![Zero Injection](https://img.shields.io/badge/Zero%20CDP-Zero%20Injection-336951?style=flat-square)](#compliance--privacy)
 [![Overlay](https://img.shields.io/badge/Windows%2010%2F11-60fps%20WebGL-536373?style=flat-square)](#quick-start)
 
+<sub><b>Platform support:</b> Windows 10/11 (Full 60fps Composer Pet + Themes + MCP Panel) · macOS / Linux (Watercolor Themes + MCP Panel)</sub>
+
 <br />
 
 <img src="docs/images/companion-demo.gif" width="90%" alt="Live 60fps watercolor titmouse and moonlit owl patrolling along the Antigravity composer top rim" />

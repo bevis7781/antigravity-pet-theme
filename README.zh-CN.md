@@ -11,6 +11,8 @@
 [![Zero Injection](https://img.shields.io/badge/Zero%20CDP-零注入零魔改-336951?style=flat-square)](#合规与隐私边界)
 [![Overlay](https://img.shields.io/badge/Windows%2010%2F11-60fps%20WebGL-536373?style=flat-square)](#快速安装)
 
+<sub><b>平台支持：</b>Windows 10/11（完整 60fps 输入框宠物 + 双主题 + MCP 面板）· macOS / Linux（手绘双主题 + MCP 面板）</sub>
+
 <br />
 
 <img src="docs/images/companion-demo.gif" width="90%" alt="60fps 透明水彩小山雀与静夜猫头鹰在 Antigravity 输入框上沿蹦跳巡游演示" />
