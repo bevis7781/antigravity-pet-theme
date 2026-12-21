@@ -1,0 +1,11 @@
+{
+  "command": "node",
+  "args": ["launcher.mjs"],
+  "restart_policy": "on_failure",
+  "display_name": "澄湖伙伴 · 透明输入框浮窗",
+  "description": "Zero-injection transparent 60fps watercolor titmouse/owl overlay anchored near the Antigravity composer via Windows UI Automation and official Lifecycle Hooks.",
+  "has_web_ui": false,
+  "agent_permissions": {
+    "allows_user_interactions": false
+  }
+}

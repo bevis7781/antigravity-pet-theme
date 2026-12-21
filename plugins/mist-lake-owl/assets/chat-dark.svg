@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="moonMistTop" cx="18%" cy="12%" r="46%">
+      <stop offset="0%" stop-color="#7eb8cc" stop-opacity="0.10"/>
+      <stop offset="55%" stop-color="#436778" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#171b1f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pineShadeBottom" cx="84%" cy="84%" r="44%">
+      <stop offset="0%" stop-color="#5d947b" stop-opacity="0.07"/>
+      <stop offset="55%" stop-color="#2c4440" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#171b1f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="nightRidge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7eb8cc" stop-opacity="0.045"/>
+      <stop offset="100%" stop-color="#171b1f" stop-opacity="0"/>
+    </linearGradient>
+    <style>
+      @keyframes nightDrift {
+        0%, 100% { transform: translateX(0px); opacity: 0.9; }
+        50% { transform: translateX(-16px); opacity: 1; }
+      }
+      @keyframes starTwinkle {
+        0%, 100% { opacity: 0.14; }
+        50% { opacity: 0.45; }
+      }
+      .night-mist { animation: nightDrift 28s ease-in-out infinite; }
+      .star-a { animation: starTwinkle 7.5s ease-in-out infinite; }
+      .star-b { animation: starTwinkle 10.5s ease-in-out 2.5s infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .night-mist, .star-a, .star-b { animation: none; }
+      }
+    </style>
+  </defs>
+  <rect width="1600" height="900" fill="#171b1f"/>
+  <g class="night-mist">
+    <rect width="1600" height="900" fill="url(#moonMistTop)"/>
+    <rect width="1600" height="900" fill="url(#pineShadeBottom)"/>
+  </g>
+  <path d="M0 790 Q340 725 710 765 T1320 740 T1600 778 L1600 900 L0 900 Z" fill="url(#nightRidge)"/>
+  <circle cx="142" cy="118" r="1.4" fill="#dfc082" class="star-a"/>
+  <circle cx="1446" cy="164" r="1.2" fill="#9cc9de" class="star-b"/>
+  <circle cx="1365" cy="92" r="1.0" fill="#e4e7ea" class="star-a"/>
+</svg>

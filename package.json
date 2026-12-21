@@ -1,0 +1,20 @@
+{
+  "name": "antigravity-pet-theme",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Zero-injection animated composer pet and hand-painted watercolor Light/Dark theme plugin for Google Antigravity",
+  "scripts": {
+    "build": "node scripts/build-companion.mjs",
+    "check": "node scripts/check-theme.mjs",
+    "install:local": "node scripts/install-local.mjs",
+    "import:webm": "node scripts/import-webm.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "latest",
+    "@modelcontextprotocol/sdk": "latest",
+    "esbuild": "latest",
+    "zod": "latest"
+  }
+}

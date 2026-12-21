@@ -1,0 +1,62 @@
+{
+  "id": "mist-lake-light",
+  "label": "澄湖青岚 · Mist Lake",
+  "mode": "light",
+  "seeds": {
+    "background": "#f4f2ec",
+    "foreground": "#242c32",
+    "primary": "#2f667a",
+    "primaryForeground": "#f8fafb",
+    "codeForeground": "#2c5b74",
+    "sidebar": "#eae7def7",
+    "card": "#faf9f5",
+    "homeGlow": "#5e97ad14",
+    "border": "#c8c3b6a6",
+    "cardBorder": "#b8b2a3cc",
+    "link": "#2b6376",
+    "success": "#336951",
+    "warning": "#8f621f",
+    "error": "#9f4149",
+    "sidebarStrong": "#e4e0d5fc",
+    "cardStrong": "#fdfcf9",
+    "borderStrong": "#a6a092d9",
+    "cardBorderStrong": "#958f80e6"
+  },
+  "syntax": {
+    "comment": "#687178",
+    "punctuation": "#56616a",
+    "property": "#2c6278",
+    "deleted": "#9f4149",
+    "inserted": "#336951",
+    "tag": "#2f667a",
+    "constant": "#62528a",
+    "number": "#8b6024",
+    "string": "#3f6b50",
+    "attrName": "#2c6278",
+    "builtin": "#336951",
+    "operator": "#52606b",
+    "variable": "#242c32",
+    "attrValue": "#3f6b50",
+    "keyword": "#96444e",
+    "function": "#2b6278",
+    "className": "#62528a",
+    "regex": "#8f5634"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-light.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-light.svg",
+      "rendering": "auto",
+      "opacity": 0.92
+    },
+    "chatColumn": {
+      "src": "assets/chat-column-light.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

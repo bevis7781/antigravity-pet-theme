@@ -1,0 +1,42 @@
+name: Build & Verify Mist Lake Plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Node build dependencies
+        run: npm ci
+
+      - name: Build companion bundles & .NET 10 transparent overlay
+        run: npm run build
+
+      - name: Run theme WCAG contrast & asset safety checks
+        run: npm run check
+
+      - name: Package portable Windows plugin archive
+        shell: pwsh
+        run: |
+          Compress-Archive -Path plugins/mist-lake-owl/* -DestinationPath mist-lake-owl-win-x64.zip -Force
+
+      - name: Upload built plugin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mist-lake-owl-win-x64
+          path: mist-lake-owl-win-x64.zip
+          retention-days: 14

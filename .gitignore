@@ -1,0 +1,25 @@
+# Dependencies & build caches
+node_modules/
+src/overlay/bin/
+src/overlay/obj/
+
+# Compiled & bundled outputs (rebuilt cleanly via `npm run build`)
+plugins/mist-lake-owl/companion/server.mjs
+plugins/mist-lake-owl/companion/app.html
+plugins/mist-lake-owl/companion/overlay.html
+plugins/mist-lake-owl/sidecars/overlay_host/*.exe
+plugins/mist-lake-owl/sidecars/overlay_host/*.dll
+plugins/mist-lake-owl/sidecars/overlay_host/*.xml
+plugins/mist-lake-owl/sidecars/overlay_host/*.json
+!plugins/mist-lake-owl/sidecars/overlay_host/sidecar.json
+plugins/mist-lake-owl/sidecars/overlay_host/runtimes/
+plugins/mist-lake-owl/sidecars/overlay_host/*.old
+
+# Optional local user WebM clips (keep empty folder via .gitkeep)
+plugins/mist-lake-owl/assets/companion/clips/*.webm
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

@@ -1,0 +1,2 @@
+# Empty directory marker for optional Route-2 60fps WebM hot-swap clips.
+# Drop day-idle.webm / night-thinking.webm etc. here via `node scripts/import-webm.mjs`.

@@ -1,0 +1,16 @@
+{
+  "name": "mist-lake-owl",
+  "displayName": "澄湖青岚 · Mist Lake",
+  "description": "Hand-painted watercolor Light & Dark theme (Mist Lake / Moonlit Owl) paired with an official 60fps 2.5D watercolor living-painting & WebM dual-engine side-pane companion and real-time step timeline.",
+  "version": "1.0.0",
+  "author": {
+    "name": "bevis7781",
+    "url": "https://github.com/bevis7781"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开澄湖青岚山雀/猫头鹰实时进度侧边栏面板",
+    "检查澄湖青岚主题的 WCAG 对比度并同步到本地插件目录",
+    "把我的 3 秒水彩循环视频导入侧边栏 WebM 动画槽位"
+  ]
+}

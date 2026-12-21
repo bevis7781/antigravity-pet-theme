@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "companion": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/companion/server.mjs",
+        "--data-dir=${PLUGIN_DATA}",
+        "--plugin-root=${PLUGIN_ROOT}"
+      ]
+    }
+  }
+}
