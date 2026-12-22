@@ -1,0 +1,3 @@
+# Optional Route-2 60fps transparent WebM animation clips for Gemini-chan Pet Pack:
+# run.webm, walk.webm, sit.webm, think.webm, celebrate.webm, error.webm
+# Import with: node scripts/import-webm.mjs <video> <slot> --pet=gemini-chan --fps=60

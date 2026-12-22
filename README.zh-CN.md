@@ -1,23 +1,29 @@
 <div align="center">
 
-# 澄湖青岚 · Antigravity 水彩主题与输入框宠物插件
+# 澄湖青岚 & 星穹 Gemini 娘 · Antigravity 多主题与可换宠插件
 
 [English](README.md) | **简体中文**
 
-**零注入的 Google Antigravity 桌面宠物 + 手绘水彩日夜主题插件：小山雀与猫头鹰直接站在输入框上沿蹦跳巡游并实时同步 Agent 进度。**
+**零注入的 Google Antigravity 可扩展桌宠 + 双模式护眼主题插件：托盘一键自由切换「水彩小山雀/猫头鹰」或 60fps 跑步/慢走/坐着发呆的「Gemini 娘 · 幼体」。**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-2f667a?style=flat-square)](LICENSE)
-[![Antigravity](https://img.shields.io/badge/Antigravity-Theme%20%2B%20Hooks%20%2B%20Sidecar-336951?style=flat-square)](#工作原理)
+[![License: MIT](https://img.shields.io/badge/代码协议-MIT-2f667a?style=flat-square)](LICENSE)
+[![Antigravity](https://img.shields.io/badge/Antigravity-双套日夜主题%20%2B%20可扩展宠物包-505bb5?style=flat-square)](#工作原理)
 [![Zero Injection](https://img.shields.io/badge/Zero%20CDP-零注入零魔改-336951?style=flat-square)](#合规与隐私边界)
-[![Overlay](https://img.shields.io/badge/Windows%2010%2F11-60fps%20WebGL-536373?style=flat-square)](#快速安装)
+[![Overlay](https://img.shields.io/badge/Windows%2010%2F11-60fps%20WebGL%20%2B%20精灵帧-536373?style=flat-square)](#快速安装)
 
-<sub><b>平台支持：</b>Windows 10/11（完整 60fps 输入框宠物 + 双主题 + MCP 面板）· macOS / Linux（手绘双主题 + MCP 面板）</sub>
+<sub><b>平台支持：</b>Windows 10/11（完整 60fps 可换宠浮窗 + 两套日夜双主题 + MCP 面板）· macOS / Linux（两套日夜双主题 + MCP 面板）</sub>
+
+<br />
+
+<img src="docs/images/gemini-chan-demo.gif" width="90%" alt="60fps Gemini 娘幼体在 Antigravity 输入框上沿坐着发呆、跑步巡游与欢呼撒星演示" />
+<br />
+<sub><i><b>Gemini 娘 · 幼体宠物包</b> — 坐输入框顶边悬空晃脚发呆、悠闲慢走、干活元气小跑带四角星尾迹、完成原地欢呼撒星。</i></sub>
 
 <br />
 
 <img src="docs/images/companion-demo.gif" width="90%" alt="60fps 透明水彩小山雀与静夜猫头鹰在 Antigravity 输入框上沿蹦跳巡游演示" />
 <br />
-<sub><i>由本插件真实 60fps WebGL 透明渲染引擎驱动录制，底图为合成 Antigravity 输入框界面（不含任何真实会话数据）。</i></sub>
+<sub><i><b>澄湖水彩小鸟宠物包</b> — 白昼山雀与暗夜猫头鹰沿输入框顶边蹦跳巡游（真实引擎驱动录制，合成输入框界面，零真实会话数据）。</i></sub>
 
 </div>
 
@@ -29,14 +35,21 @@
 
 | 特性 | 说明 |
 | :--- | :--- |
-| 🐦 **日夜双生输入框宠物** | **白天 · 林间小山雀** / **夜晚 · 静夜猫头鹰**自动跟随 Antigravity 明暗主题切换，60fps 沿输入框上沿抛物线跳步巡游，实时同步官方 Hooks 状态（思考 / 执行 / 完成 / 异常）。 |
-| 🎨 **护眼手绘水彩双模式主题** | 白天温润云纸（`#f4f2ec`）+ 夜晚柔和湖炭（`#171b1f`），配套手绘水彩壁纸与 18 项低饱和自然代码高亮（全量通过 **WCAG AA** 对比度校验）。 |
-| 🪶 **随启随停、零打扰体验** | 通过官方 Sidecar 随 Antigravity 自动启停，无需手动开面板。**100% 鼠标点击穿透**，仅在光标靠近小鸟本体 ±68px 时轻柔淡隐至 14%，切去其他应用或最小化秒隐。 |
+| ✨ **自由换宠（Pet Pack）** | 系统托盘一键切换或**跟随当前主题自动联动**：**Gemini 娘 · 幼体**（空闲自主在坐发呆/慢走/小跑间切换，干活元气奔跑带四角星尾迹）与 **澄湖水彩小鸟**（白昼山雀/暗夜猫头鹰）。 |
+| 🎨 **两套护眼日夜双模式主题** | **星穹双子 · Gemini 娘**（月白星雾 `#f5f4fa` / 深空靛蓝 `#151624` + 成体侧构图主页壁纸）与 **澄湖青岚 · Mist Lake**（温润云纸 / 深夜湖炭），均全量通过 **WCAG AA** 校验。 |
+| 🪶 **随启随停 & 表面自愈** | 官方 Sidecar 自动启停、**100% 点击穿透**、光标靠近淡隐至 14%；内置锁屏/休眠/显示器变化与 `D3DImage` 帧心跳自愈，长时间挂机或重开客户端不消失。 |
 | 🛡️ **100% 官方合规、纯本地** | 仅使用官方插件能力（`themes`、`hooks.json`、`sidecar.json`、可选 MCP App）。**零 CDP、零修改 `app.asar`、零读取输入文本、零联网遥测**。 |
 
 ---
 
-## 手绘水彩主题 · 白昼 × 暗夜
+## 内置双模式主题 · 白昼 × 暗夜
+
+<p align="center">
+  <img src="plugins/mist-lake-owl/assets/gemini-chan/home-light.webp" width="49%" alt="星穹双子 Gemini 娘白昼主题" />
+  <img src="plugins/mist-lake-owl/assets/gemini-chan/home-dark.webp" width="49%" alt="星穹双子 Gemini 娘暗夜主题" />
+  <br />
+  <sub><b>星穹双子 · Gemini 娘（白天）</b> · 正文对比度 14.06:1 &nbsp;|&nbsp; <b>星穹双子 · Gemini 娘（夜晚）</b> · 正文对比度 14.75:1</sub>
+</p>
 
 <p align="center">
   <img src="plugins/mist-lake-owl/assets/home-light.webp" width="49%" alt="澄湖青岚白昼水彩主题" />
@@ -45,7 +58,7 @@
   <sub><b>澄湖青岚（白天）</b> · 正文对比度 12.66:1 &nbsp;|&nbsp; <b>月影星湖（夜晚）</b> · 正文对比度 13.95:1</sub>
 </p>
 
-- **三层壁纸分工**：主页采用下半区自然留白的手绘湖景适配官方渐变遮罩；对话底图采用极淡微雾 SVG；阅读列铺设护眼衬底。
+- **三层壁纸分工**：主页采用柔和留白的成体星穹露台 / 手绘湖景适配官方渐变遮罩；对话底图采用极淡微雾星芒 SVG；阅读列铺设护眼衬底。
 - **可选完整步骤面板**：平时完全不占侧边栏；需要复盘单轮工具调用与明细耗时时，可在对话 `+` 菜单按需打开 **`澄湖伙伴`**（MCP App）。
 
 ---
@@ -59,19 +72,19 @@
 直接把下面这句话复制发给你的 **Antigravity**：
 
 ```text
-请帮我安装 Mist Lake 插件：从 https://github.com/bevis7781/antigravity-pet-theme/releases/latest 下载最新版本（Windows 下载 mist-lake-owl-win-x64.zip，macOS/Linux 下载 mist-lake-owl-theme-only.zip），直接解压到 ~/.gemini/config/plugins/mist-lake-owl/ 并确保 plugin.json 就在该目录根部，完成后提醒我去 Plugins 里点击 Apply 启用。
+请帮我安装 Mist Lake & Gemini 娘插件：从 https://github.com/bevis7781/antigravity-pet-theme/releases/latest 下载最新版本（Windows 下载 mist-lake-owl-win-x64.zip，macOS/Linux 下载 mist-lake-owl-theme-only.zip），直接解压到 ~/.gemini/config/plugins/mist-lake-owl/ 并确保 plugin.json 就在该目录根部，完成后提醒我去 Plugins 里点击 Apply 启用。
 ```
 
 安装完成后在 **Antigravity** 中：
-1. 打开 **Plugins → Installed → 澄湖青岚 · Mist Lake**，点击 **Apply** 应用主题；
-2. Windows 10/11 下，水彩小鸟将随官方 Sidecar 自动出现在输入框上沿；
-3. 右键 Windows 右下角系统托盘的**青月图标**，随时勾选开关显隐、是否允许沿输入框跑来跑去、手动锁定日/夜形态、UIA 锁框或重置偏移。
+1. 打开 **Plugins → Installed → Mist Lake & Gemini 娘**，按喜好点击应用 **`星穹双子 · Gemini 娘`** 或 **`澄湖青岚 · Mist Lake`**；
+2. Windows 10/11 下，宠物将随官方 Sidecar 自动出现在输入框上沿，并**根据当前主题自动联动切换**（星穹主题 → Gemini 娘幼体；澄湖主题 → 水彩山雀/猫头鹰）；
+3. 右键 Windows 右下角系统托盘的**青月图标**，随时在 **「切换宠物（Pet Pack）」** 中自由切换宠物，或开关显隐、巡游、明暗锁定、刷新画面与重置偏移。
 
 ### 方式二 · 手动下载压缩包（免编译）
 
 1. 前往 [Releases 页面](https://github.com/bevis7781/antigravity-pet-theme/releases/latest) 下载：
-   - **Windows 10/11 完整版（水彩主题 + 60fps 宠物）**：`mist-lake-owl-win-x64.zip` *（自包含运行库，免装 .NET）*
-   - **macOS / Linux 纯主题版（水彩主题 + MCP 面板）**：`mist-lake-owl-theme-only.zip`
+   - **Windows 10/11 完整版（两套双模式主题 + 60fps 可换宠）**：`mist-lake-owl-win-x64.zip` *（自包含运行库，免装 .NET）*
+   - **macOS / Linux 纯主题版（两套双模式主题 + MCP 面板）**：`mist-lake-owl-theme-only.zip`
 2. 解压到 `~/.gemini/config/plugins/mist-lake-owl/`（确保 `plugin.json` 直接在该文件夹内），再到 **Plugins** 中启用。
 
 <details>
@@ -84,8 +97,8 @@ git clone https://github.com/bevis7781/antigravity-pet-theme.git
 cd antigravity-pet-theme
 
 npm install
-npm run build          # 打包 MCP Server、60fps WebGL 透明引擎并编译 .NET 10 浮窗
-npm run check          # 校验 WCAG AA 对比度、保留名冲突与 SVG 安全白名单
+npm run build          # 打包 MCP Server、轻量 overlay.html 并编译 .NET 10 浮窗
+npm run check          # 校验 WCAG AA 对比度、SVG 安全白名单与全部 Pet Pack 清单
 npm run install:local  # 无锁热同步到 ~/.gemini/config/plugins/mist-lake-owl/
 ```
 
@@ -95,11 +108,10 @@ npm run install:local  # 无锁热同步到 ~/.gemini/config/plugins/mist-lake-o
 
 | 操作 | 方式 |
 | :--- | :--- |
-| **微调停靠位置** | 按住 **`Alt` + 鼠标左键** 拖动小鸟，松手自动本地保存偏移 |
-| **显示/隐藏或开关巡游** | 右键右下角青月托盘图标，直接勾选对应选项 |
-| **升级 60fps 电影级 WebM 动作包** | `node scripts/import-webm.mjs ./clip.mp4 night thinking --fps=60 && npm run build && npm run install:local` |
-
-支持热插拔替换槽位：`day` / `night` × `idle` / `thinking` / `working` / `completed` / `error`。
+| **自由切换宠物** | 右键青月托盘图标 → **「切换宠物（Pet Pack）」**（跟随当前主题自动切换 / Gemini 娘幼体 / 澄湖小鸟） |
+| **微调停靠位置** | 按住 **`Alt` + 鼠标左键** 拖动宠物，松手自动本地保存偏移 |
+| **显示/隐藏或开关巡游** | 右键青月托盘图标，直接勾选对应选项（支持一键「刷新/重载宠物画面」） |
+| **导入 60fps WebM 动作包** | `node scripts/import-webm.mjs ./run.mp4 run --pet=gemini-chan --fps=60`（水彩鸟用 `night thinking`） |
 
 ---
 
@@ -107,12 +119,13 @@ npm run install:local  # 无锁热同步到 ~/.gemini/config/plugins/mist-lake-o
 
 ```text
 Google Antigravity（100% 官方插件机制 — 零补丁、零 CDP）
-├── themes/{light,dark}.json + assets/*       → 原生双模式水彩配色、语法高亮与三层壁纸
-├── hooks.json → companion/hook-reporter.mjs  → 官方 Lifecycle Hooks 原子写入 PLUGIN_DATA/state.json
-├── sidecars/overlay_host/                    → .NET 10 + WebView2CompositionControl 透明跑道浮窗
-│     ├── COM UIA 3.0 (CUIAutomation8Class)   → 只读输入框几何矩形外框（限频缓存 <1ms）
-│     └── WebGL 44×34 柔性网格 + WebM 双槽    → 60fps 抛物线跳步、眨眼、光尘与实时状态胶囊
-└── mcp_config.json → companion/server.mjs    → 可选右侧 aux_pane 完整时间线面板（MCP App）
+├── themes/{light,dark,gemini-chan-light,gemini-chan-dark}.json → 两套日夜护眼主题与三层壁纸
+├── hooks.json → companion/hook-reporter.mjs                    → 官方 Lifecycle Hooks 原子写入 state.json
+├── sidecars/overlay_host/                                      → .NET 10 + WebView2CompositionControl + D3DImage 自愈
+│     ├── WebView2 虚拟主机（https://pet-assets.local/）        → 零体积限制动态加载任意 Pet Pack（assets/pets/*/pet.json）
+│     ├── COM UIA 3.0 + 3 点中位数边栏取色                      → 只读输入框外框、自动感知明暗与主题色系
+│     └── 双渲染引擎（WebGL 2.5D + 60fps 精灵帧）               → 水彩鸟与人形幼体跑/走/坐发呆 + WebM 升级槽
+└── mcp_config.json → companion/server.mjs                      → 可选右侧 aux_pane 完整时间线面板（MCP App）
 ```
 
 ---
@@ -126,10 +139,12 @@ Google Antigravity（100% 官方插件机制 — 零补丁、零 CDP）
 
 ---
 
-## 灵感致谢
+## 致谢与角色美术说明
 
-感谢 Google Antigravity 开放的 Theme / Lifecycle Hooks / Sidecar / MCP Apps 定制体系，同时感谢社区在桌面伴侣与零侵入浮窗方向上的启发（如 `agy-ambient`、`antigravity-pet`、`antigravity-themes`）。本仓库全部源码与水彩美术资源均为独立编写与原创制作，未拷贝上述项目的代码或素材。
+- **Gemini 娘角色设计致谢**：角色设计源自 B 站 UP 主 **[ZipZipPipe](https://space.bilibili.com/4168597)**（作者于视频 [`BV1bARXBYEZz`](https://www.bilibili.com/video/BV1bARXBYEZz/) 简介中开放分享并允许再创作）。本仓库中的 Gemini 娘幼体动画帧与成体星穹主页壁纸为基于参考图生成的非官方非商业同人衍生美术，详见 [NOTICE.md](plugins/mist-lake-owl/assets/pets/gemini-chan/NOTICE.md)。
+- **平台与社区启发**：感谢 Google Antigravity 开放的 Theme / Lifecycle Hooks / Sidecar / MCP Apps 定制体系，以及社区在桌面伴侣与零侵入浮窗方向上的启发（`agy-ambient`、`antigravity-pet`、`antigravity-themes`）。本仓库全部程序代码与澄湖水彩原创素材均为独立编写与制作。
 
 ## 开源协议
 
-基于 [MIT License](LICENSE) 开源。第三方 SDK 与依赖归属见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+- **代码、.NET 10 浮窗引擎、多宠物包框架与澄湖原创素材**：基于 [MIT License](LICENSE) 开源。
+- **Gemini 娘同人衍生美术（`assets/pets/gemini-chan/*.webp` 与 `assets/gemini-chan/home-*.webp`）**：不纳入 MIT 商用转授范围，仅随本免费开源插件作署名非商业同人展示，详见 [NOTICE.md](plugins/mist-lake-owl/assets/pets/gemini-chan/NOTICE.md) 与 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。

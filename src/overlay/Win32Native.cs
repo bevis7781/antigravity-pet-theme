@@ -139,27 +139,59 @@ internal static class Win32Native
         SetWindowPos(overlayHwnd, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
     }
 
+    public readonly record struct TargetThemeSample(bool IsDark, string ThemeFamily);
+
     /// <summary>
-    /// Samples a single pixel from the top-left sidebar margin of Antigravity window to infer Light/Dark mode.
-    /// Zero file access, zero text reading.
+    /// Samples 3 safe window-chrome margin pixels (left gutter & top header) and takes the median RGB
+    /// to reliably infer both Light/Dark mode and ThemeFamily ("gemini-chan" vs "mist-lake")
+    /// without ever hitting sidebar buttons or breaking when the sidebar is collapsed.
+    /// Zero file access, zero config reading, zero text reading.
     /// </summary>
-    public static bool? SampleTargetIsDark(RECT winRect, double dpiScale)
+    public static TargetThemeSample? SampleTargetTheme(RECT winRect, double dpiScale)
     {
-        int sx = winRect.Left + (int)(26 * dpiScale);
-        int sy = winRect.Top + (int)(92 * dpiScale);
-        if (sx <= winRect.Left || sx >= winRect.Right || sy <= winRect.Top || sy >= winRect.Bottom)
-            return null;
         IntPtr hdc = GetDC(IntPtr.Zero);
         if (hdc == IntPtr.Zero) return null;
         try
         {
-            uint pixel = GetPixel(hdc, sx, sy);
-            if (pixel == 0xFFFFFFFF) return null;
-            int r = (int)(pixel & 0xFF);
-            int g = (int)((pixel >> 8) & 0xFF);
-            int b = (int)((pixel >> 16) & 0xFF);
+            (int dx, int dy)[] offsets =
+            [
+                ((int)(10 * dpiScale), (int)(48 * dpiScale)),
+                ((int)(10 * dpiScale), (int)(220 * dpiScale)),
+                ((int)(420 * dpiScale), (int)(48 * dpiScale)),
+            ];
+            int[] rs = new int[3];
+            int[] gs = new int[3];
+            int[] bs = new int[3];
+            int count = 0;
+            foreach (var (dx, dy) in offsets)
+            {
+                int sx = winRect.Left + dx;
+                int sy = winRect.Top + dy;
+                if (sx <= winRect.Left || sx >= winRect.Right || sy <= winRect.Top || sy >= winRect.Bottom)
+                    continue;
+                uint pixel = GetPixel(hdc, sx, sy);
+                if (pixel == 0xFFFFFFFF) continue;
+                rs[count] = (int)(pixel & 0xFF);
+                gs[count] = (int)((pixel >> 8) & 0xFF);
+                bs[count] = (int)((pixel >> 16) & 0xFF);
+                count++;
+            }
+            if (count == 0) return null;
+            Array.Sort(rs, 0, count);
+            Array.Sort(gs, 0, count);
+            Array.Sort(bs, 0, count);
+            int r = rs[count / 2];
+            int g = gs[count / 2];
+            int b = bs[count / 2];
             double lum = 0.299 * r + 0.587 * g + 0.114 * b;
-            return lum < 128.0;
+            bool isDark = lum < 128.0;
+            // Gemini-chan Starlight chrome has a distinct blue-violet/lavender bias:
+            // Light chrome RGB(229,226,242): B-R=+13, B-G=+16
+            // Dark chrome  RGB(17,18,34):    B-R=+17, B-G=+16
+            // Mist Lake chrome is warm cream (R>B) or cool teal-slate (B-G<=4).
+            bool isAstralIndigo = (b - g >= 6) && (b - r >= 6);
+            string family = isAstralIndigo ? "gemini-chan" : "mist-lake";
+            return new TargetThemeSample(isDark, family);
         }
         finally
         {

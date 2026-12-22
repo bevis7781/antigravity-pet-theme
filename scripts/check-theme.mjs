@@ -78,8 +78,8 @@ if (!fs.existsSync(manifestPath)) {
 
 // 2. Validate themes/*.json
 const themesDir = path.join(PLUGIN_DIR, 'themes');
-const themeFiles = fs.readdirSync(themesDir).filter((f) => f.endsWith('.json'));
-const modesSeen = new Set();
+const themeFiles = fs.readdirSync(themesDir).filter((f) => f.endsWith('.json')).sort();
+const modesByLabel = new Map();
 
 for (const file of themeFiles) {
   const full = path.join(themesDir, file);
@@ -88,7 +88,9 @@ for (const file of themeFiles) {
 
   const theme = JSON.parse(fs.readFileSync(full, 'utf8'));
   const mode = (theme.mode || 'dark').toLowerCase();
-  modesSeen.add(mode);
+  const labelKey = String(theme.label || theme.id || file).trim();
+  if (!modesByLabel.has(labelKey)) modesByLabel.set(labelKey, new Set());
+  modesByLabel.get(labelKey).add(mode);
 
   const labelLower = String(theme.label || theme.id || '').trim().toLowerCase();
   if (
@@ -153,8 +155,42 @@ for (const file of themeFiles) {
   }
 }
 
-if (!modesSeen.has('light') || !modesSeen.has('dark')) {
-  errors.push('Dual-mode check failed: both light and dark variants are required');
+for (const [label, modes] of modesByLabel.entries()) {
+  if (!modes.has('light') || !modes.has('dark')) {
+    errors.push(`Dual-mode check failed for "${label}": both light and dark variants are required`);
+  }
+}
+
+// 2b. Validate Pet Packs (assets/pets/*/pet.json)
+const petsDir = path.join(PLUGIN_DIR, 'assets', 'pets');
+if (fs.existsSync(petsDir)) {
+  const packDirs = fs.readdirSync(petsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+  for (const dirName of packDirs) {
+    const manifestPath = path.join(petsDir, dirName, 'pet.json');
+    if (!fs.existsSync(manifestPath)) {
+      errors.push(`Pet Pack "${dirName}" missing pet.json`);
+      continue;
+    }
+    const pet = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    if (!pet.id || !pet.displayName || !pet.engine) {
+      errors.push(`Pet Pack "${dirName}" pet.json missing id/displayName/engine`);
+    }
+    for (const [k, texRel] of Object.entries(pet.textures || {})) {
+      const fullTex = path.resolve(PLUGIN_DIR, texRel);
+      if (!fs.existsSync(fullTex)) errors.push(`Pet Pack "${dirName}" missing texture "${k}": ${texRel}`);
+    }
+    for (const [k, sp] of Object.entries(pet.sprites || {})) {
+      const fullSp = path.resolve(PLUGIN_DIR, sp.src || '');
+      if (!fs.existsSync(fullSp)) errors.push(`Pet Pack "${dirName}" missing sprite "${k}": ${sp.src}`);
+    }
+    if (pet.licenseScope && pet.licenseScope !== 'MIT') {
+      const noticePath = path.resolve(PLUGIN_DIR, pet.noticeFile || '');
+      if (!pet.noticeFile || !fs.existsSync(noticePath)) {
+        errors.push(`Non-MIT Pet Pack "${dirName}" must provide a valid noticeFile`);
+      }
+    }
+    checks.push(`Pet Pack "${pet.id}" OK (${pet.engine}, ${pet.licenseScope || 'MIT'})`);
+  }
 }
 
 // 3. Validate hooks.json & mcp_config.json & built companion app

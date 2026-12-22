@@ -186,8 +186,8 @@ async function buildOverlayHtml(clips) {
   });
   const jsCode = clientBundle.outputFiles[0].text.replace(/<\/script>/gi, '<\\/script>');
   const textures = {
-    day: toDataUri(path.join(ASSETS_COMP, 'titmouse-cutout.webp'), 'image/webp'),
-    night: toDataUri(path.join(ASSETS_COMP, 'owl-cutout.webp'), 'image/webp'),
+    day: '../assets/companion/titmouse-cutout.webp',
+    night: '../assets/companion/owl-cutout.webp',
   };
   const assetsJson = JSON.stringify({ textures, clips }).replace(/<\/script>/gi, '<\\/script>');
 
@@ -289,6 +289,22 @@ async function buildOverlayHtml(clips) {
     html[data-theme="dark"] #pillDot[data-tone="warning"] { background: #dfc080; }
     #pillDot[data-tone="error"]   { background: #9f4149; }
     html[data-theme="dark"] #pillDot[data-tone="error"]   { background: #de8890; }
+    html[data-family="gemini-chan"][data-theme="light"] #pill {
+      background: rgba(251, 250, 255, 0.92);
+      color: #222338;
+      border-color: rgba(189, 184, 214, 0.85);
+    }
+    html[data-family="gemini-chan"][data-theme="dark"] #pill {
+      background: rgba(30, 32, 51, 0.92);
+      color: #e8e8f5;
+      border-color: rgba(114, 124, 196, 0.72);
+    }
+    html[data-family="gemini-chan"] #pillDot[data-tone="primary"] { background: #505bb5; }
+    html[data-family="gemini-chan"][data-theme="dark"] #pillDot[data-tone="primary"] { background: #95a7ff; }
+    html[data-family="gemini-chan"] #pillDot[data-tone="warning"] { background: #d69838; }
+    html[data-family="gemini-chan"][data-theme="dark"] #pillDot[data-tone="warning"] { background: #f0c678; }
+    html[data-family="gemini-chan"] #pillDot[data-tone="error"] { background: #c44a7e; }
+    html[data-family="gemini-chan"][data-theme="dark"] #pillDot[data-tone="error"] { background: #ef87ae; }
     @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.5; } }
     #pillDot.pulsing { animation: pulseDot 1.4s ease-in-out infinite; }
     #pillText { overflow: hidden; text-overflow: ellipsis; }
@@ -300,6 +316,7 @@ async function buildOverlayHtml(clips) {
     <div id="runner">
       <div id="birdFlip">
         <canvas id="glCanvas" class="layer"></canvas>
+        <canvas id="spriteCanvas" class="layer" style="display:none"></canvas>
         <div id="videoWrap"><video id="videoA" muted loop playsinline></video><video id="videoB" muted loop playsinline></video></div>
       </div>
       <div id="pill"><span id="pillDot"></span><span id="pillText">栖枝静候</span></div>

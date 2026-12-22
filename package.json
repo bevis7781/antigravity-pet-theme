@@ -1,10 +1,10 @@
 {
   "name": "antigravity-pet-theme",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Zero-injection animated composer pet and hand-painted watercolor Light/Dark theme plugin for Google Antigravity",
+  "description": "Zero-injection extensible composer pet packs (chibi Gemini-chan & watercolor birds) and dual-mode themes for Google Antigravity",
   "scripts": {
     "build": "node scripts/build-companion.mjs",
     "build:release": "node scripts/build-companion.mjs --self-contained",

@@ -1,0 +1,53 @@
+{
+  "id": "gemini-chan",
+  "displayName": "Gemini 娘 · 幼体（星穹跑酷）",
+  "engine": "sprite-humanoid",
+  "themeFamily": "gemini-chan",
+  "licenseScope": "non-commercial-fan-derivative",
+  "noticeFile": "assets/pets/gemini-chan/NOTICE.md",
+  "canvasWidth": 224,
+  "canvasHeight": 196,
+  "windowHeight": 248,
+  "footOffsetPx": 32,
+  "naturalFacing": 1,
+  "sprites": {
+    "run": {
+      "src": "assets/pets/gemini-chan/run.webp",
+      "frames": 6,
+      "fps": 13,
+      "speedPxPerSec": 215
+    },
+    "walk": {
+      "src": "assets/pets/gemini-chan/walk.webp",
+      "frames": 6,
+      "fps": 9,
+      "speedPxPerSec": 84
+    },
+    "sit": {
+      "src": "assets/pets/gemini-chan/sit.webp",
+      "frames": 4,
+      "fps": 3.4,
+      "speedPxPerSec": 0
+    },
+    "react": {
+      "src": "assets/pets/gemini-chan/react.webp",
+      "frames": 4,
+      "fps": 3.0,
+      "map": {
+        "think": [0, 1],
+        "celebrate": [2],
+        "error": [3]
+      }
+    }
+  },
+  "idleWeights": {
+    "sit": 0.45,
+    "walk": 0.35,
+    "run": 0.20
+  },
+  "particles": {
+    "light": ["106, 122, 232", "218, 126, 190", "222, 168, 72"],
+    "dark": ["149, 167, 255", "242, 146, 184", "240, 198, 120"]
+  },
+  "clipsDir": "assets/pets/gemini-chan/clips"
+}

@@ -44,5 +44,5 @@ if (process.platform !== 'win32' || !fs.existsSync(exePath) || !fs.existsSync(ht
   process.on('exit', () => {
     try { child.kill(); } catch {}
   });
-  child.on('exit', () => process.exit(0));
+  child.on('exit', (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
 }

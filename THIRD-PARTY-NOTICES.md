@@ -13,6 +13,12 @@ When built from source or distributed as a compiled release bundle, it uses the 
 | `Microsoft.Web.WebView2` | Microsoft WebView2 SDK License (BSD-style redistribution terms) | Transparent WebView2CompositionControl host for 60fps WebGL rendering on Windows. |
 | `Microsoft.Windows.SDK.NET` / `WinRT.Runtime` | MIT / Microsoft .NET Library License | Windows 10 SDK .NET projection used by `WebView2CompositionControl`. |
 
-## Assets Note
+## Assets & Character Attribution Note
 
-The bundled watercolor illustrations under `plugins/mist-lake-owl/assets/` were newly generated for this project's "Mist Lake / Moonlit Owl" visual system and post-processed via [scripts/cutout-watercolor.py](scripts/cutout-watercolor.py) with alpha color decontamination. No artwork or source code was copied from other theme or pet repositories.
+1. **Mist Lake Watercolor Assets (MIT)**
+   - The watercolor landscapes and bird cutouts under `plugins/mist-lake-owl/assets/home-*.webp` and `plugins/mist-lake-owl/assets/companion/*.webp` were newly created for this project and post-processed via [scripts/cutout-watercolor.py](scripts/cutout-watercolor.py). They are covered by the repository's MIT License.
+
+2. **Gemini-chan / Gemini 娘 Fan Derivative Pack (Excluded from MIT Commercial Sublicensing)**
+   - Character design credit: Bilibili creator **ZipZipPipe** (<https://space.bilibili.com/4168597>), shared openly for community re-creation in [`BV1bARXBYEZz`](https://www.bilibili.com/video/BV1bARXBYEZz/).
+   - The chibi sprite sheets (`plugins/mist-lake-owl/assets/pets/gemini-chan/*.webp`) and Starlight Home wallpapers (`plugins/mist-lake-owl/assets/gemini-chan/home-*.webp`) are AI-generated unofficial non-commercial fan derivative assets (not the creator's original drawings). They are **not** sublicensed under MIT for commercial redistribution or sponsored promotion. See [plugins/mist-lake-owl/assets/pets/gemini-chan/NOTICE.md](plugins/mist-lake-owl/assets/pets/gemini-chan/NOTICE.md) for full details and takedown contact.
+   - `Gemini` is a registered trademark of Google LLC; this community fan pack is unaffiliated with Google.

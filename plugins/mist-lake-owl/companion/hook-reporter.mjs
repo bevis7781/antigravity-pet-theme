@@ -89,15 +89,36 @@ function loadState(stateFile) {
 }
 
 function writeAtomic(stateFile, state) {
-  fs.mkdirSync(path.dirname(stateFile), { recursive: true });
+  const dir = path.dirname(stateFile);
+  fs.mkdirSync(dir, { recursive: true });
   const tmp = `${stateFile}.${process.pid}.${Date.now()}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8');
+  const data = JSON.stringify(state, null, 2);
   try {
-    fs.renameSync(tmp, stateFile);
-  } catch {
-    fs.copyFileSync(tmp, stateFile);
-    try { fs.unlinkSync(tmp); } catch {}
+    fs.writeFileSync(tmp, data, 'utf8');
+    try {
+      fs.renameSync(tmp, stateFile);
+    } catch {
+      try {
+        fs.writeFileSync(stateFile, data, 'utf8');
+      } catch {
+        // fail open on transient Windows reader lock
+      }
+    }
+  } finally {
+    try { if (fs.existsSync(tmp)) fs.unlinkSync(tmp); } catch {}
   }
+  // Opportunistically sweep any stale tmp orphans older than 60s
+  try {
+    const cutoff = Date.now() - 60_000;
+    for (const f of fs.readdirSync(dir)) {
+      if (f.startsWith('state.json.') && f.endsWith('.tmp')) {
+        const full = path.join(dir, f);
+        try {
+          if (fs.statSync(full).mtimeMs < cutoff) fs.unlinkSync(full);
+        } catch {}
+      }
+    }
+  } catch {}
 }
 
 function readStdin() {

@@ -1,0 +1,16 @@
+{
+  "id": "mist-lake-birds",
+  "displayName": "澄湖山雀 / 静夜猫头鹰（水彩）",
+  "engine": "webgl-cutout",
+  "themeFamily": "mist-lake",
+  "licenseScope": "MIT",
+  "canvasWidth": 116,
+  "canvasHeight": 88,
+  "windowHeight": 114,
+  "footOffsetPx": 22,
+  "textures": {
+    "day": "assets/companion/titmouse-cutout.webp",
+    "night": "assets/companion/owl-cutout.webp"
+  },
+  "clipsDir": "assets/companion/clips"
+}

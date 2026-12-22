@@ -79,18 +79,21 @@ jobs:
         run: |
           $tag = $env:GITHUB_REF_NAME
           $template = @'
-          ## Mist Lake · Antigravity Pet & Theme (__TAG__)
+          ## Mist Lake & Gemini-chan · Antigravity Pet & Themes (__TAG__)
 
-          Zero-injection 60fps watercolor composer pet + Light & Dark watercolor themes for Google Antigravity.
+          Zero-injection extensible 60fps composer pet packs (Chibi Gemini-chan running/walking/daydreaming + Mist Lake watercolor birds) and two eye-friendly Light & Dark themes for Google Antigravity.
 
           ### Included Archives (Built transparently by GitHub Actions)
-          - **`mist-lake-owl-win-x64.zip`** — **Windows 10/11 Full Edition** (Themes + self-contained 60fps WebGL composer pet + optional MCP timeline panel; **no .NET SDK or Runtime required**).
-          - **`mist-lake-owl-theme-only.zip`** — **macOS / Linux / Windows Theme-Only Edition** (Watercolor Light & Dark themes + optional MCP timeline panel; tiny lightweight bundle).
+          - **`mist-lake-owl-win-x64.zip`** — **Windows 10/11 Full Edition** (Both dual themes + self-contained 60fps switchable composer pet engine + optional MCP timeline panel; **no .NET SDK or Runtime required**).
+          - **`mist-lake-owl-theme-only.zip`** — **macOS / Linux / Windows Theme-Only Edition** (Both dual themes + optional MCP timeline panel; lightweight bundle).
           - **`SHA256SUMS.txt`** — SHA-256 verification checksums.
 
           ### 1-Sentence Install via Antigravity Agent
           Paste this directly into Antigravity:
-          > Install the Mist Lake plugin from https://github.com/bevis7781/antigravity-pet-theme/releases/latest: download `mist-lake-owl-win-x64.zip` on Windows (or `mist-lake-owl-theme-only.zip` on macOS/Linux), extract it directly into `~/.gemini/config/plugins/mist-lake-owl/` so `plugin.json` sits at `~/.gemini/config/plugins/mist-lake-owl/plugin.json`, and tell me when it's ready to enable in Plugins.
+          > Install the Mist Lake & Gemini-chan plugin from https://github.com/bevis7781/antigravity-pet-theme/releases/latest: download `mist-lake-owl-win-x64.zip` on Windows (or `mist-lake-owl-theme-only.zip` on macOS/Linux), extract it directly into `~/.gemini/config/plugins/mist-lake-owl/` so `plugin.json` sits at `~/.gemini/config/plugins/mist-lake-owl/plugin.json`, and tell me when it's ready to enable in Plugins.
+
+          ### Artwork Notice
+          Code, overlay host, Pet Pack framework, and Mist Lake artwork are MIT licensed. Gemini-chan character design credit belongs to Bilibili creator [ZipZipPipe](https://space.bilibili.com/4168597); the bundled Gemini-chan derivative sprites and wallpapers are for personal & non-commercial community use (not sublicensed under MIT for commercial use).
           '@
           $notes = $template.Replace('__TAG__', $tag)
           Set-Content -Path dist/RELEASE_NOTES.md -Value $notes -Encoding utf8
@@ -98,5 +101,5 @@ jobs:
             dist/mist-lake-owl-win-x64.zip `
             dist/mist-lake-owl-theme-only.zip `
             dist/SHA256SUMS.txt `
-            --title "Mist Lake · Antigravity Pet & Theme $tag" `
+            --title "Mist Lake & Gemini-chan · Antigravity Pet & Themes $tag" `
             --notes-file dist/RELEASE_NOTES.md

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="g1" cx="18%" cy="10%" r="58%">
+      <stop offset="0%" stop-color="#8b96f2" stop-opacity="0.11" />
+      <stop offset="65%" stop-color="#c4a6f7" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#f5f4fa" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="g2" cx="86%" cy="84%" r="54%">
+      <stop offset="0%" stop-color="#e8a4d4" stop-opacity="0.09" />
+      <stop offset="60%" stop-color="#98a8f5" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#f5f4fa" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="g3" cx="82%" cy="14%" r="36%">
+      <stop offset="0%" stop-color="#f2cf88" stop-opacity="0.07" />
+      <stop offset="100%" stop-color="#f5f4fa" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#f5f4fa" />
+  <rect width="1600" height="1000" fill="url(#g1)" />
+  <rect width="1600" height="1000" fill="url(#g2)" />
+  <rect width="1600" height="1000" fill="url(#g3)" />
+  <g fill="#7c87e0" opacity="0.22">
+    <path d="M180 120 L184 134 L198 138 L184 142 L180 156 L176 142 L162 138 L176 134 Z" />
+    <path d="M1410 170 L1413 181 L1424 184 L1413 187 L1410 198 L1407 187 L1396 184 L1407 181 Z" />
+    <path d="M1460 760 L1463 770 L1473 773 L1463 776 L1460 786 L1457 776 L1447 773 L1457 770 Z" />
+  </g>
+  <g fill="#d587bc" opacity="0.2">
+    <path d="M225 170 L227 177 L234 179 L227 181 L225 188 L223 181 L216 179 L223 177 Z" />
+    <path d="M1355 215 L1357 221 L1363 223 L1357 225 L1355 231 L1353 225 L1347 223 L1353 221 Z" />
+  </g>
+  <g fill="#d6a44e" opacity="0.22">
+    <circle cx="145" cy="185" r="2.2" />
+    <circle cx="1455" cy="140" r="2.4" />
+    <circle cx="1505" cy="810" r="2" />
+  </g>
+</svg>

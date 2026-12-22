@@ -7,10 +7,16 @@
  * - Local proximity fade: only fades to 15% when cursor approaches the bird itself (never dims while typing elsewhere).
  */
 
+import { SpriteHumanoidEngine } from './engines/sprite-humanoid-engine.js';
+
 const ASSETS = window.__MIST_LAKE_OVERLAY_ASSETS__ || {
-  textures: { day: '', night: '' },
+  textures: { day: '../assets/companion/titmouse-cutout.webp', night: '../assets/companion/owl-cutout.webp' },
   clips: {},
 };
+
+const ASSET_BASE_URL = location.hostname === 'pet-assets.local'
+  ? 'https://pet-assets.local/'
+  : '../';
 
 const CUTOUT_RIGS = {
   day: {
@@ -229,6 +235,7 @@ class Spring {
 const runner = document.getElementById('runner');
 const birdFlip = document.getElementById('birdFlip');
 const glCanvas = document.getElementById('glCanvas');
+const spriteCanvas = document.getElementById('spriteCanvas');
 const fxCanvas = document.getElementById('fxCanvas');
 const videoWrap = document.getElementById('videoWrap');
 const videoA = document.getElementById('videoA');
@@ -243,6 +250,8 @@ const BIRD_W = 116;
 
 const st = {
   theme: 'light',
+  themeFamily: 'mist-lake',
+  petId: 'mist-lake-birds',
   patrol: true,
   trackWidth: 480,
   cursorX: -1,
@@ -255,6 +264,66 @@ const st = {
   activeVideoSlot: 'A',
   currentClipKey: '',
 };
+
+const humanoidEngines = new Map();
+let activeHumanoid = null;
+let loadingPetId = '';
+
+async function ensurePetPack(petId) {
+  if (!petId || petId === 'mist-lake-birds') {
+    activeHumanoid = null;
+    applyPetLayout(116, 88, false);
+    return;
+  }
+  if (humanoidEngines.has(petId)) {
+    activeHumanoid = humanoidEngines.get(petId);
+    applyPetLayout(activeHumanoid.canvasW, activeHumanoid.canvasH, true);
+    return;
+  }
+  if (loadingPetId === petId) return;
+  loadingPetId = petId;
+  try {
+    const res = await fetch(`${ASSET_BASE_URL}assets/pets/${encodeURIComponent(petId)}/pet.json`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const manifest = await res.json();
+    if (manifest.engine === 'sprite-humanoid') {
+      const eng = new SpriteHumanoidEngine({
+        baseUrl: ASSET_BASE_URL,
+        petId,
+        manifest,
+        reducedMotion,
+      });
+      humanoidEngines.set(petId, eng);
+      if (st.petId === petId) {
+        activeHumanoid = eng;
+        applyPetLayout(eng.canvasW, eng.canvasH, true);
+      }
+    } else {
+      activeHumanoid = null;
+      applyPetLayout(116, 88, false);
+    }
+  } catch {
+    activeHumanoid = null;
+    applyPetLayout(116, 88, false);
+  } finally {
+    if (loadingPetId === petId) loadingPetId = '';
+  }
+}
+
+function applyPetLayout(w, h, isHumanoid) {
+  if (runner) {
+    runner.style.width = `${w}px`;
+    runner.style.height = `${h + 24}px`;
+  }
+  if (birdFlip) {
+    birdFlip.style.width = `${w}px`;
+    birdFlip.style.height = `${h}px`;
+  }
+  if (glCanvas) glCanvas.style.display = isHumanoid ? 'none' : 'block';
+  if (spriteCanvas) spriteCanvas.style.display = isHumanoid ? 'block' : 'none';
+}
+
+applyPetLayout(116, 88, false);
 
 // Locomotion & hop patrol state along the composer top rim (normalized 0..1 across usable track)
 const loco = {
@@ -279,13 +348,32 @@ const loco = {
 // Trail sparkles left behind while hopping/working along the runway
 const trail = [];
 
-const gl = glCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+let gl = glCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
 let prog = null;
 const uniforms = {};
 const glTex = { day: null, night: null };
+const loadedImages = { day: null, night: null };
 let vertexCount = 0;
+let glContextLostTimer = null;
 
-if (gl) {
+function uploadTexture(key, img) {
+  if (!gl || !img || gl.isContextLost()) return;
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  glTex[key] = tex;
+}
+
+function initWebGlPipeline() {
+  if (!gl || gl.isContextLost()) return;
+  prog = null;
+  glTex.day = null;
+  glTex.night = null;
+
   const compile = (type, src) => {
     const sh = gl.createShader(type);
     gl.shaderSource(sh, src);
@@ -325,23 +413,39 @@ if (gl) {
     ]) {
       uniforms[n] = gl.getUniformLocation(prog, n);
     }
+
+    for (const key of ['day', 'night']) {
+      if (loadedImages[key]) uploadTexture(key, loadedImages[key]);
+    }
   }
 }
+
+initWebGlPipeline();
+
+glCanvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  prog = null;
+  glTex.day = null;
+  glTex.night = null;
+  clearTimeout(glContextLostTimer);
+  glContextLostTimer = setTimeout(() => {
+    try { window.chrome?.webview?.postMessage('webgl-lost'); } catch {}
+  }, 1800);
+}, false);
+
+glCanvas.addEventListener('webglcontextrestored', () => {
+  clearTimeout(glContextLostTimer);
+  gl = glCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+  initWebGlPipeline();
+}, false);
 
 for (const key of ['day', 'night']) {
   const src = ASSETS.textures[key];
   if (!src) continue;
   const img = new Image();
   img.onload = () => {
-    if (!gl) return;
-    const tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    glTex[key] = tex;
+    loadedImages[key] = img;
+    uploadTexture(key, img);
   };
   img.src = src;
 }
@@ -406,6 +510,7 @@ function syncWebmClip() {
 
 function updatePill() {
   document.documentElement.dataset.theme = st.theme;
+  document.documentElement.dataset.family = (st.petId === 'gemini-chan' || st.themeFamily === 'gemini-chan') ? 'gemini-chan' : 'mist-lake';
   const phase = st.phase || 'idle';
   const running = phase === 'thinking' || phase === 'working' || phase === 'waiting';
   const ageMs = Date.now() - (st.updatedAt || st.phaseStartedAt || 0);
@@ -465,6 +570,11 @@ function pickNextPatrolTarget() {
 function applyHostPayload(msg) {
   if (!msg || typeof msg !== 'object') return;
   if (msg.theme === 'dark' || msg.theme === 'light') st.theme = msg.theme;
+  if (typeof msg.themeFamily === 'string' && msg.themeFamily) st.themeFamily = msg.themeFamily;
+  if (typeof msg.petId === 'string' && msg.petId && msg.petId !== st.petId) {
+    st.petId = msg.petId;
+    ensurePetPack(st.petId);
+  }
   if (typeof msg.patrol === 'boolean') st.patrol = msg.patrol;
   if (typeof msg.trackWidth === 'number' && msg.trackWidth > 120) st.trackWidth = msg.trackWidth;
   if (typeof msg.cursorX === 'number') st.cursorX = msg.cursorX;
@@ -478,7 +588,9 @@ function applyHostPayload(msg) {
     st.phaseStartedAt = Number(msg.state.phaseStartedAt || Date.now());
     st.updatedAt = Number(msg.state.updatedAt || Date.now());
     if (prevPhase !== st.phase && !reducedMotion) {
-      if (st.phase === 'working') {
+      if (activeHumanoid) {
+        activeHumanoid.onPhaseChange(prevPhase, st.phase, Math.max(180, document.body.clientWidth || st.trackWidth || 480));
+      } else if (st.phase === 'working') {
         spSquash.impulse(3.8);
         spWing.impulse(3.5);
         loco.pauseTimer = 0.2;
@@ -532,9 +644,25 @@ function frame(ts) {
   const t = elapsed;
 
   resizeCanvases();
+  const trackPx = Math.max(180, document.body.clientWidth || st.trackWidth || 480);
+
+  if (activeHumanoid) {
+    activeHumanoid.stepAndRender({
+      dt,
+      elapsed: t,
+      st,
+      trackPx,
+      runner,
+      flipEl: birdFlip,
+      spriteCanvas,
+      fxCanvas,
+    });
+    requestAnimationFrame(frame);
+    return;
+  }
+
   const rigKey = st.theme === 'dark' ? 'night' : 'day';
   const rig = CUTOUT_RIGS[rigKey];
-  const trackPx = Math.max(180, document.body.clientWidth || st.trackWidth || 480);
   const usable = Math.max(1, trackPx - BIRD_W);
 
   // 1. Patrol & Hopping State Machine along the composer rim
