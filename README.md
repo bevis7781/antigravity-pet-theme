@@ -29,7 +29,7 @@
 
 <br />
 
-> ⭐ If you enjoy having a calm watercolor companion perched on your Antigravity composer, consider giving this repo a Star!
+> ⭐ If you enjoy having a switchable 60fps companion (chibi Gemini-chan or watercolor birds) perched on your Antigravity composer, consider giving this repo a Star!
 
 ## What you get in 5 seconds
 
