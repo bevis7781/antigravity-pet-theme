@@ -5,10 +5,12 @@ namespace MistLakeOverlay;
 
 /// <summary>
 /// Native Windows UI Automation (COM UIA 3.0 via CUIAutomation8Class) composer tracker:
-/// - Matches Antigravity's composer node: ControlType.ComboBox (50003) / Edit (50004) ("Message input").
-/// - Reads ONLY CurrentControlType, CurrentName (for label hint), and CurrentBoundingRectangle
+/// - Precisely locks onto Antigravity's outer "surface-composer" card around ComboBox/Edit ("Message input" / "消息输入框")
+///   so the companion rides smoothly up and down in real time as multi-line prompts or attachments grow/shrink the composer.
+/// - Explicitly ignores input boxes inside embedded webview browser tabs (e.g. external web pages open inside Antigravity).
+/// - Reads ONLY CurrentControlType, CurrentName, CurrentClassName, and CurrentBoundingRectangle
 ///   (NEVER reads ValuePattern or user-typed text!).
-/// - Caches matched composer element for O(1) <1ms updates; throttles rescans (>= 1200ms).
+/// - Caches matched composer card for O(1) <1ms updates; throttles rescans (>= 1200ms).
 /// </summary>
 internal sealed class UiaComposerTracker : IDisposable
 {
@@ -21,7 +23,9 @@ internal sealed class UiaComposerTracker : IDisposable
     private IUIAutomation? _uia;
     private IUIAutomationTreeWalker? _walker;
     private IUIAutomationCondition? _inputCond;
-    private IUIAutomationElement? _cachedElem;
+    private IUIAutomationElement? _cachedInputElem;
+    private IUIAutomationElement? _cachedCardElem;
+    private bool _cachedIsVerifiedComposer;
     private IntPtr _cachedHwnd;
     private long _lastFullScanMs;
     private Win32Native.RECT _lastWinRect;
@@ -66,11 +70,17 @@ internal sealed class UiaComposerTracker : IDisposable
 
     public void InvalidateCache()
     {
-        if (_cachedElem != null)
+        if (_cachedCardElem != null)
         {
-            try { Marshal.FinalReleaseComObject(_cachedElem); } catch { }
-            _cachedElem = null;
+            try { Marshal.FinalReleaseComObject(_cachedCardElem); } catch { }
+            _cachedCardElem = null;
         }
+        if (_cachedInputElem != null)
+        {
+            try { Marshal.FinalReleaseComObject(_cachedInputElem); } catch { }
+            _cachedInputElem = null;
+        }
+        _cachedIsVerifiedComposer = false;
         _cachedHwnd = IntPtr.Zero;
     }
 
@@ -84,22 +94,40 @@ internal sealed class UiaComposerTracker : IDisposable
 
         bool sizeChanged = Math.Abs(winRect.Width - _lastWinRect.Width) > 4 || Math.Abs(winRect.Height - _lastWinRect.Height) > 4;
         _lastWinRect = winRect;
+        long now = Environment.TickCount64;
 
-        // 1. O(1) fast path: read cached composer element directly (<1ms)
-        if (_cachedElem != null && _cachedHwnd == targetHwnd && !sizeChanged)
+        // 1. O(1) fast path: read cached outer surface-composer card (or input element) directly (<0.5ms).
+        //    Reading the live surface-composer card tracks multi-line growth/shrink and attachments every 33ms!
+        //    If the cached hit wasn't a verified surface-composer card, periodically re-verify every 2s so
+        //    an embedded browser input can never hijack the lock permanently.
+        bool forceReverify = !_cachedIsVerifiedComposer && (now - _lastFullScanMs >= 2000);
+        if (_cachedHwnd == targetHwnd && !sizeChanged && !forceReverify)
         {
-            if (TryReadPlausibleRect(_cachedElem, winRect, dpiScale, out var r))
+            if (_cachedCardElem != null && TryReadPlausibleRect(_cachedCardElem, winRect, dpiScale, maxHeightDip: 560, out var cardRect))
             {
-                composerRect = ExpandToCardIfClose(_cachedElem, r, winRect, dpiScale);
+                composerRect = cardRect;
                 LastHitFromUia = true;
-                LastStatus = "cached-hit";
+                LastStatus = _cachedIsVerifiedComposer ? "cached-surface-composer" : "cached-card";
+                return true;
+            }
+            if (_cachedInputElem != null && TryReadPlausibleRect(_cachedInputElem, winRect, dpiScale, maxHeightDip: 460, out var inputRect))
+            {
+                var info = InspectAncestors(_cachedInputElem, inputRect, winRect, dpiScale, keepCardElem: true);
+                if (info.CardElem != null)
+                {
+                    if (_cachedCardElem != null) try { Marshal.FinalReleaseComObject(_cachedCardElem); } catch { }
+                    _cachedCardElem = info.CardElem;
+                    _cachedIsVerifiedComposer = info.IsSurfaceComposer;
+                }
+                composerRect = info.CardRect;
+                LastHitFromUia = true;
+                LastStatus = _cachedIsVerifiedComposer ? "cached-surface-rebound" : "cached-input";
                 return true;
             }
             InvalidateCache();
         }
 
         // 2. Throttled native COM FindAll(ComboBox | Edit) scan
-        long now = Environment.TickCount64;
         if (!sizeChanged && now - _lastFullScanMs < 1200)
             return false;
         _lastFullScanMs = now;
@@ -114,55 +142,72 @@ internal sealed class UiaComposerTracker : IDisposable
             items = root.FindAll(TreeScope.TreeScope_Descendants, _inputCond);
             int count = items?.Length ?? 0;
 
-            IUIAutomationElement? bestElem = null;
-            Win32Native.RECT bestRect = default;
+            IUIAutomationElement? bestInput = null;
+            IUIAutomationElement? bestCard = null;
+            Win32Native.RECT bestCardRect = default;
+            bool bestIsSurfaceComposer = false;
             int bestScore = int.MinValue;
 
             for (int i = 0; i < count; i++)
             {
                 IUIAutomationElement? elem = null;
-                bool keep = false;
+                IUIAutomationElement? candCard = null;
+                bool keepInput = false;
+                bool keepCard = false;
                 try
                 {
                     elem = items!.GetElement(i);
-                    if (elem != null && TryReadPlausibleRect(elem, winRect, dpiScale, out var br))
+                    if (elem != null && TryReadPlausibleRect(elem, winRect, dpiScale, maxHeightDip: 460, out var br))
                     {
                         string nm = "";
+                        int ct = 0;
                         try { nm = elem.CurrentName ?? ""; } catch { }
-                        int score = ScoreCandidate(nm, br, winRect, dpiScale);
+                        try { ct = elem.CurrentControlType; } catch { }
+
+                        var anc = InspectAncestors(elem, br, winRect, dpiScale, keepCardElem: true);
+                        candCard = anc.CardElem;
+
+                        int score = ScoreCandidate(nm, ct, br, anc, winRect, dpiScale);
                         if (score > bestScore)
                         {
-                            if (bestElem != null)
-                                try { Marshal.FinalReleaseComObject(bestElem); } catch { }
+                            if (bestInput != null) try { Marshal.FinalReleaseComObject(bestInput); } catch { }
+                            if (bestCard != null) try { Marshal.FinalReleaseComObject(bestCard); } catch { }
                             bestScore = score;
-                            bestElem = elem;
-                            bestRect = br;
-                            keep = true;
+                            bestInput = elem;
+                            bestCard = candCard;
+                            bestCardRect = anc.CardRect;
+                            bestIsSurfaceComposer = anc.IsSurfaceComposer;
+                            keepInput = true;
+                            keepCard = true;
                         }
                     }
                 }
                 catch { }
                 finally
                 {
-                    if (!keep && elem != null)
-                        try { Marshal.FinalReleaseComObject(elem); } catch { }
+                    if (!keepCard && candCard != null) try { Marshal.FinalReleaseComObject(candCard); } catch { }
+                    if (!keepInput && elem != null) try { Marshal.FinalReleaseComObject(elem); } catch { }
                 }
             }
 
-            if (bestElem != null && bestScore >= 50)
+            if (bestInput != null && bestScore >= 60)
             {
                 InvalidateCache();
-                _cachedElem = bestElem;
+                _cachedInputElem = bestInput;
+                _cachedCardElem = bestCard;
+                _cachedIsVerifiedComposer = bestIsSurfaceComposer;
                 _cachedHwnd = targetHwnd;
-                composerRect = ExpandToCardIfClose(bestElem, bestRect, winRect, dpiScale);
+                composerRect = bestCardRect;
                 LastHitFromUia = true;
-                LastStatus = $"composer-hit(n={count},score={bestScore})";
+                LastStatus = bestIsSurfaceComposer
+                    ? $"surface-composer(n={count},score={bestScore})"
+                    : $"composer-hit(n={count},score={bestScore})";
                 return true;
             }
 
-            if (bestElem != null)
-                try { Marshal.FinalReleaseComObject(bestElem); } catch { }
-            LastStatus = $"no-match(n={count})";
+            if (bestCard != null) try { Marshal.FinalReleaseComObject(bestCard); } catch { }
+            if (bestInput != null) try { Marshal.FinalReleaseComObject(bestInput); } catch { }
+            LastStatus = $"no-match(n={count},best={bestScore})";
         }
         catch (Exception ex)
         {
@@ -177,7 +222,121 @@ internal sealed class UiaComposerTracker : IDisposable
         return false;
     }
 
-    private static bool TryReadPlausibleRect(IUIAutomationElement elem, Win32Native.RECT winRect, double dpiScale, out Win32Native.RECT rect)
+    private readonly struct AncestorInfo
+    {
+        public Win32Native.RECT CardRect { get; init; }
+        public IUIAutomationElement? CardElem { get; init; }
+        public bool IsSurfaceComposer { get; init; }
+        public bool InsideAntigravityDoc { get; init; }
+        public bool InsideExternalWebDoc { get; init; }
+    }
+
+    private AncestorInfo InspectAncestors(
+        IUIAutomationElement elem,
+        Win32Native.RECT inner,
+        Win32Native.RECT winRect,
+        double dpiScale,
+        bool keepCardElem)
+    {
+        var bestRect = inner;
+        IUIAutomationElement? bestCard = null;
+        bool isSurfaceComposer = false;
+        bool insideAgyDoc = false;
+        bool insideExtDoc = false;
+
+        if (_walker == null)
+        {
+            return new AncestorInfo { CardRect = inner };
+        }
+
+        IUIAutomationElement? cur = elem;
+        bool curOwned = false;
+        try
+        {
+            for (int up = 1; up <= 10; up++)
+            {
+                var parent = _walker.GetParentElement(cur);
+                if (curOwned && cur != bestCard)
+                {
+                    try { Marshal.FinalReleaseComObject(cur); } catch { }
+                }
+                if (parent == null) break;
+                cur = parent;
+                curOwned = true;
+
+                int ct = 0;
+                string cls = "";
+                string docName = "";
+                try { ct = cur.CurrentControlType; } catch { }
+                try { cls = cur.CurrentClassName ?? ""; } catch { }
+
+                if (ct == UIA_DocumentControlTypeId)
+                {
+                    try { docName = cur.CurrentName ?? ""; } catch { }
+                    if (docName.Contains("Antigravity", StringComparison.OrdinalIgnoreCase))
+                        insideAgyDoc = true;
+                    else if (!string.IsNullOrWhiteSpace(docName))
+                        insideExtDoc = true;
+                    break;
+                }
+                if (ct == UIA_WindowControlTypeId) break;
+
+                // Priority 1: Antigravity's exact outer composer card ("surface-composer")
+                if (!isSurfaceComposer && up <= 5 && cls.Contains("surface-composer", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (TryReadPlausibleRect(cur, winRect, dpiScale, maxHeightDip: 560, out var pr))
+                    {
+                        if (bestCard != null && bestCard != cur)
+                            try { Marshal.FinalReleaseComObject(bestCard); } catch { }
+                        bestRect = pr;
+                        bestCard = keepCardElem ? cur : null;
+                        isSurfaceComposer = true;
+                    }
+                    continue;
+                }
+
+                // Priority 2: fallback close card expansion (only when no surface-composer has been found yet)
+                if (!isSurfaceComposer && up <= 4)
+                {
+                    if (TryReadPlausibleRect(cur, winRect, dpiScale, maxHeightDip: 520, out var pr))
+                    {
+                        double dpw = pr.Width / dpiScale;
+                        double dph = pr.Height / dpiScale;
+                        if (pr.Width >= inner.Width && dpw <= inner.Width / dpiScale + 120
+                            && pr.Height >= inner.Height && dph <= inner.Height / dpiScale + 130)
+                        {
+                            if (bestCard != null && bestCard != cur)
+                                try { Marshal.FinalReleaseComObject(bestCard); } catch { }
+                            bestRect = pr;
+                            bestCard = keepCardElem ? cur : null;
+                        }
+                    }
+                }
+            }
+        }
+        catch { }
+        finally
+        {
+            if (curOwned && cur != null && cur != bestCard)
+                try { Marshal.FinalReleaseComObject(cur); } catch { }
+        }
+
+        return new AncestorInfo
+        {
+            CardRect = bestRect,
+            CardElem = bestCard,
+            IsSurfaceComposer = isSurfaceComposer,
+            InsideAntigravityDoc = insideAgyDoc,
+            InsideExternalWebDoc = insideExtDoc,
+        };
+    }
+
+    private static bool TryReadPlausibleRect(
+        IUIAutomationElement elem,
+        Win32Native.RECT winRect,
+        double dpiScale,
+        double maxHeightDip,
+        out Win32Native.RECT rect)
     {
         rect = default;
         try
@@ -187,9 +346,9 @@ internal sealed class UiaComposerTracker : IDisposable
             int h = r.bottom - r.top;
             double dw = w / dpiScale;
             double dh = h / dpiScale;
-            if (dw < 220 || dw > 1400 || dh < 18 || dh > 400) return false;
+            if (dw < 220 || dw > 1500 || dh < 18 || dh > maxHeightDip) return false;
             if (r.left < winRect.Left - 8 || r.right > winRect.Right + 8) return false;
-            if (r.top < winRect.Top + 100 || r.bottom > winRect.Bottom + 8) return false;
+            if (r.top < winRect.Top + 80 || r.bottom > winRect.Bottom + 8) return false;
             rect = new Win32Native.RECT { Left = r.left, Top = r.top, Right = r.right, Bottom = r.bottom };
             return true;
         }
@@ -199,71 +358,46 @@ internal sealed class UiaComposerTracker : IDisposable
         }
     }
 
-    private static int ScoreCandidate(string name, Win32Native.RECT r, Win32Native.RECT winRect, double dpiScale)
+    private static int ScoreCandidate(
+        string name,
+        int controlType,
+        Win32Native.RECT innerRect,
+        AncestorInfo anc,
+        Win32Native.RECT winRect,
+        double dpiScale)
     {
+        var r = anc.CardRect;
         double distBottom = (winRect.Bottom - r.Bottom) / dpiScale;
         double dw = r.Width / dpiScale;
         double dh = r.Height / dpiScale;
 
-        int score = 40;
+        int score = 20;
+
+        // Strongest signal: wrapped inside Antigravity's native "surface-composer" card
+        if (anc.IsSurfaceComposer) score += 260;
+
+        // Disqualify inputs inside embedded browser webviews (e.g., external web tabs)
+        if (anc.InsideExternalWebDoc && !anc.IsSurfaceComposer) score -= 240;
+        if (anc.InsideAntigravityDoc) score += 60;
+
+        if (controlType == UIA_ComboBoxControlTypeId) score += 35;
+
         if (name.Contains("Message input", StringComparison.OrdinalIgnoreCase)
+            || name.Contains("消息输入框", StringComparison.OrdinalIgnoreCase)
             || name.Contains("Ask anything", StringComparison.OrdinalIgnoreCase)
             || name.Contains("输入", StringComparison.OrdinalIgnoreCase))
         {
-            score += 90;
+            score += 95;
         }
 
-        if (distBottom >= 10 && distBottom <= 180) score += 35;
-        else if (distBottom > 180 && distBottom <= (winRect.Height / dpiScale) * 0.58) score += 15;
+        if (distBottom >= 6 && distBottom <= 200) score += 35;
+        else if (distBottom > 200 && distBottom <= (winRect.Height / dpiScale) * 0.60) score += 15;
         else score -= 30;
 
-        if (dw >= 320 && dw <= 1150) score += 25;
-        if (dh >= 22 && dh <= 280) score += 15;
-
-        double relLeft = (r.Left - winRect.Left) / Math.Max(1.0, winRect.Width);
-        if (relLeft > 0.08 && relLeft < 0.60) score += 15;
+        if (dw >= 360 && dw <= 1350) score += 25;
+        if (dh >= 24 && dh <= 480) score += 15;
 
         return score;
-    }
-
-    private Win32Native.RECT ExpandToCardIfClose(IUIAutomationElement elem, Win32Native.RECT inner, Win32Native.RECT winRect, double dpiScale)
-    {
-        if (_walker == null) return inner;
-        var best = inner;
-        IUIAutomationElement? cur = elem;
-        bool owned = false;
-        try
-        {
-            for (int i = 0; i < 4; i++)
-            {
-                var parent = _walker.GetParentElement(cur);
-                if (owned) try { Marshal.FinalReleaseComObject(cur); } catch { }
-                if (parent == null) break;
-                cur = parent;
-                owned = true;
-
-                int ct = cur.CurrentControlType;
-                if (ct == UIA_DocumentControlTypeId || ct == UIA_WindowControlTypeId) break;
-
-                var pr = cur.CurrentBoundingRectangle;
-                int pw = pr.right - pr.left;
-                int ph = pr.bottom - pr.top;
-                double dpw = pw / dpiScale;
-                double dph = ph / dpiScale;
-                if (pw >= inner.Width && dpw <= inner.Width / dpiScale + 80
-                    && ph >= inner.Height && dph <= inner.Height / dpiScale + 95
-                    && pr.left >= winRect.Left && pr.right <= winRect.Right)
-                {
-                    best = new Win32Native.RECT { Left = pr.left, Top = pr.top, Right = pr.right, Bottom = pr.bottom };
-                }
-            }
-        }
-        catch { }
-        finally
-        {
-            if (owned && cur != null) try { Marshal.FinalReleaseComObject(cur); } catch { }
-        }
-        return best;
     }
 
     public void Dispose()

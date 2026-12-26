@@ -248,10 +248,15 @@ const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 
 const BIRD_W = 116;
 
+const urlParams = new URLSearchParams(location.search);
+const initPetId = urlParams.get('pet') || 'mist-lake-birds';
+const initTheme = urlParams.get('theme') === 'dark' ? 'dark' : 'light';
+const initFamily = urlParams.get('family') || (initPetId === 'gemini-chan' ? 'gemini-chan' : 'mist-lake');
+
 const st = {
-  theme: 'light',
-  themeFamily: 'mist-lake',
-  petId: 'mist-lake-birds',
+  theme: initTheme,
+  themeFamily: initFamily,
+  petId: initPetId,
   patrol: true,
   trackWidth: 480,
   cursorX: -1,
@@ -268,18 +273,33 @@ const st = {
 const humanoidEngines = new Map();
 let activeHumanoid = null;
 let loadingPetId = '';
+let runnerRevealed = false;
+
+function setRunnerBootHidden(hidden) {
+  if (!runner) return;
+  runner.classList.toggle('booting', hidden);
+  if (!hidden) runnerRevealed = true;
+}
 
 async function ensurePetPack(petId) {
   if (!petId || petId === 'mist-lake-birds') {
     activeHumanoid = null;
     applyPetLayout(116, 88, false);
+    setRunnerBootHidden(false);
     return;
   }
   if (humanoidEngines.has(petId)) {
     activeHumanoid = humanoidEngines.get(petId);
     applyPetLayout(activeHumanoid.canvasW, activeHumanoid.canvasH, true);
+    setRunnerBootHidden(!activeHumanoid.isReadyToDisplay());
     return;
   }
+  // Hide wrong-pet canvas immediately while loading requested Pet Pack (zero bird/owl flash!)
+  activeHumanoid = null;
+  if (glCanvas) glCanvas.style.display = 'none';
+  if (spriteCanvas) spriteCanvas.style.display = 'block';
+  setRunnerBootHidden(true);
+
   if (loadingPetId === petId) return;
   loadingPetId = petId;
   try {
@@ -301,10 +321,12 @@ async function ensurePetPack(petId) {
     } else {
       activeHumanoid = null;
       applyPetLayout(116, 88, false);
+      setRunnerBootHidden(false);
     }
   } catch {
     activeHumanoid = null;
     applyPetLayout(116, 88, false);
+    setRunnerBootHidden(false);
   } finally {
     if (loadingPetId === petId) loadingPetId = '';
   }
@@ -323,7 +345,14 @@ function applyPetLayout(w, h, isHumanoid) {
   if (spriteCanvas) spriteCanvas.style.display = isHumanoid ? 'block' : 'none';
 }
 
-applyPetLayout(116, 88, false);
+// Never flash the watercolor bird/owl when booting into a non-bird Pet Pack!
+if (st.petId && st.petId !== 'mist-lake-birds') {
+  setRunnerBootHidden(true);
+  applyPetLayout(224, 196, true);
+  ensurePetPack(st.petId);
+} else {
+  applyPetLayout(116, 88, false);
+}
 
 // Locomotion & hop patrol state along the composer top rim (normalized 0..1 across usable track)
 const loco = {
@@ -613,6 +642,10 @@ function applyHostPayload(msg) {
       }
     }
   }
+  if (msg.liveTuning && typeof msg.liveTuning === 'object' && activeHumanoid) {
+    activeHumanoid.applyLiveConfig(msg.liveTuning);
+    applyPetLayout(activeHumanoid.canvasW, activeHumanoid.canvasH, true);
+  }
   syncWebmClip();
   updatePill();
 }
@@ -646,7 +679,15 @@ function frame(ts) {
   resizeCanvases();
   const trackPx = Math.max(180, document.body.clientWidth || st.trackWidth || 480);
 
-  if (activeHumanoid) {
+  // While a non-bird Pet Pack is still fetching its manifest/sprites, stay invisible (never draw wrong bird!)
+  if (st.petId && st.petId !== 'mist-lake-birds') {
+    if (!activeHumanoid) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (!runnerRevealed && activeHumanoid.isReadyToDisplay()) {
+      setRunnerBootHidden(false);
+    }
     activeHumanoid.stepAndRender({
       dt,
       elapsed: t,

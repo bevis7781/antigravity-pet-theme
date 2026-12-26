@@ -35,9 +35,9 @@
 
 | Feature | What it does |
 | :--- | :--- |
-| ✨ **Switchable Pet Packs** | Switch anytime from the system tray (or **auto-follow your active theme**): **Chibi Gemini-chan** (runs, walks, sits daydreaming with dangling feet, thinks & cheers with 4-point stars) or **Mist Lake Birds** (Daytime Titmouse / Nighttime Owl). |
+| ✨ **Switchable Pet Packs** | Switch anytime from the system tray (or **auto-follow your active theme**): **Chibi Gemini-chan** (**48fps transparent WebM** loops for sitting daydream, walking, running & thinking with 4-point stars + instant sprite fallback) or **Mist Lake Birds** (Daytime Titmouse / Nighttime Owl). |
 | 🎨 **Two Dual-Mode Themes** | **Mist Lake** (warm paper `#f4f2ec` / lake charcoal `#171b1f`) and **Starlight Gemini-chan** (moonlit mist `#f5f4fa` / astral indigo `#151624`) — both 18-token Prism highlighted and **WCAG AA** verified. |
-| 🪶 **Zero Distraction & Self-Healing** | Starts and stops automatically via official Sidecar, **100% click-through**, fades to 14% near cursor, and auto-recovers after Windows sleep, lock screen, or display changes. |
+| 🪶 **Adaptive Perch & Self-Healing** | Locks onto Antigravity's native `surface-composer` card and smoothly rises with multi-line input growth; **100% click-through**, zero wrong-pet flash on window switch, fades to 14% near cursor, and auto-recovers after Windows sleep or display changes. |
 | 🛡️ **100% Compliant & Local** | Official plugin primitives only (`themes`, `hooks.json`, `sidecar.json`, optional MCP App). **Zero CDP**, **zero `app.asar` patching**, **zero text reading**, **zero telemetry**. |
 
 ---
@@ -98,7 +98,9 @@ cd antigravity-pet-theme
 
 npm install
 npm run build          # Bundles MCP server, lightweight overlay.html, and .NET 10 host
-npm run check          # Verifies WCAG AA contrast, SVG safety, and all Pet Pack manifests
+npm run check          # Verifies WCAG AA contrast, SVG safety, and all Pet Pack assets
+npm run doctor         # Full zero-injection redline, packaging freshness & live overlay health gate
+npm run tweak          # Local visual workbench (press F5 for live sliders & write-back to pet.json)
 npm run install:local  # Lock-free hot-sync to ~/.gemini/config/plugins/mist-lake-owl/
 ```
 
@@ -147,4 +149,4 @@ Google Antigravity (Official Plugin API — Zero Patch, Zero CDP)
 ## License
 
 - **Source code, `.NET 10` overlay engine, Pet Pack framework, and original Mist Lake assets**: Released under the [MIT License](LICENSE).
-- **Gemini-chan fan derivative artwork (`assets/pets/gemini-chan/*.webp`, `assets/gemini-chan/home-*.webp`)**: Excluded from MIT commercial sublicensing; for personal & non-commercial community use with credit to ZipZipPipe. See [NOTICE.md](plugins/mist-lake-owl/assets/pets/gemini-chan/NOTICE.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- **Gemini-chan fan derivative artwork (`assets/pets/gemini-chan/*.webp`, `assets/pets/gemini-chan/clips/*.webm`, `assets/gemini-chan/home-*.webp`)**: Excluded from MIT commercial sublicensing; for personal & non-commercial community use with credit to ZipZipPipe. See [NOTICE.md](plugins/mist-lake-owl/assets/pets/gemini-chan/NOTICE.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

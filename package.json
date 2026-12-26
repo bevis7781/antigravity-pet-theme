@@ -10,6 +10,8 @@
     "build:release": "node scripts/build-companion.mjs --self-contained",
     "build:theme-only": "node scripts/build-companion.mjs --no-overlay",
     "check": "node scripts/check-theme.mjs",
+    "doctor": "node .agents/skills/verify-antigravity-pet-theme/scripts/doctor.mjs",
+    "tweak": "node scripts/tweak-workbench.mjs",
     "install:local": "node scripts/install-local.mjs",
     "import:webm": "node scripts/import-webm.mjs"
   },

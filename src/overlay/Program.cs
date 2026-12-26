@@ -19,6 +19,8 @@ internal sealed class OverlayConfig
     public bool UseUiaTracking { get; set; } = true;
     public string ThemeOverride { get; set; } = "auto"; // "auto" | "light" | "dark"
     public string PetId { get; set; } = "auto";         // "auto" | "mist-lake-birds" | "gemini-chan" | ...
+    public string LastThemeFamily { get; set; } = "mist-lake";
+    public string LastEffectiveTheme { get; set; } = "light";
     public double OffsetX { get; set; } = 0;
     public double OffsetY { get; set; } = 0;
 }
@@ -89,6 +91,10 @@ public sealed class OverlayApp : System.Windows.Application
     private DateTime _lastStateWriteUtc = DateTime.MinValue;
     private string _lastStateJson = "";
     private long _lastThemeSampleMs;
+    private long _unhideGraceUntilMs;
+    private string _pendingSampleTheme = "";
+    private string _pendingSampleFamily = "";
+    private int _pendingSampleStreak;
     private long _lastDiagWriteMs;
     private long _lastCursorPushMs;
     private int _missingAgyTicks;
@@ -104,7 +110,14 @@ public sealed class OverlayApp : System.Windows.Application
         _diagFile = Path.Combine(dataDir, "overlay-diag.json");
         _parentPid = parentPid;
         LoadConfig();
+        if (!string.IsNullOrWhiteSpace(_cfg.LastThemeFamily))
+            _lastThemeFamily = _cfg.LastThemeFamily;
+        if (_cfg.ThemeOverride is "light" or "dark")
+            _lastEffectiveTheme = _cfg.ThemeOverride;
+        else if (_cfg.LastEffectiveTheme is "light" or "dark")
+            _lastEffectiveTheme = _cfg.LastEffectiveTheme;
         DiscoverPetPacks();
+        _lastActivePetId = ResolveActivePet().Id;
     }
 
     private void DiscoverPetPacks()
@@ -262,7 +275,9 @@ public sealed class OverlayApp : System.Windows.Application
                 "pet-assets.local",
                 _pluginRoot,
                 CoreWebView2HostResourceAccessKind.Allow);
-            core.Navigate("https://pet-assets.local/companion/overlay.html");
+            var bootPet = ResolveActivePet();
+            string bootUrl = $"https://pet-assets.local/companion/overlay.html?pet={Uri.EscapeDataString(bootPet.Id)}&theme={Uri.EscapeDataString(_lastEffectiveTheme)}&family={Uri.EscapeDataString(_lastThemeFamily)}";
+            core.Navigate(bootUrl);
         }
         catch (Exception ex)
         {
@@ -447,7 +462,7 @@ public sealed class OverlayApp : System.Windows.Application
 
         if (hasComposer)
         {
-            dipW = Math.Clamp(composerRect.Width / dpi, 240, 1180);
+            dipW = Math.Clamp(composerRect.Width / dpi, 240, 1340);
             physX = composerRect.Left;
             physY = composerRect.Top - (int)((dipH - footOffset) * dpi);
         }
@@ -524,18 +539,16 @@ public sealed class OverlayApp : System.Windows.Application
 
         if (_isHiddenByGate)
         {
-            long hiddenDurationMs = _hiddenSinceMs > 0 ? nowMs - _hiddenSinceMs : 0;
             _hiddenSinceMs = 0;
             _lastD3dFpsAdvanceMs = nowMs;
             _surfaceUnhealthySinceMs = 0;
+            _consecutiveAutoRecoveries = 0;
+            // Wait 450ms after un-hiding before sampling chrome pixels so Windows DWM focus-switch
+            // transitions never mis-read an outgoing dark window and flash the wrong pet!
+            _unhideGraceUntilMs = nowMs + 450;
+            _pendingSampleStreak = 0;
             Win32Native.ShowWindow(_selfHwnd, Win32Native.SW_SHOWNOACTIVATE);
             _isHiddenByGate = false;
-            // After long inactivity (>= 5 min hidden, e.g. sleep/away/reopen), proactively refresh capture surface
-            if (hiddenDurationMs >= 300_000)
-            {
-                _consecutiveAutoRecoveries = 0;
-                MarkPendingRecovery("long-hide-resume");
-            }
             PushHostMessage();
         }
 
@@ -581,28 +594,46 @@ public sealed class OverlayApp : System.Windows.Application
             _ = RecoverWebViewAsync(string.IsNullOrEmpty(_pendingRecoveryReason) ? "pending-recovery" : _pendingRecoveryReason);
         }
 
-        if (nowMs - _lastThemeSampleMs >= 1200)
+        if (nowMs >= _unhideGraceUntilMs && nowMs - _lastThemeSampleMs >= 1000)
         {
             _lastThemeSampleMs = nowMs;
             var sample = Win32Native.SampleTargetTheme(winRect, dpi);
             if (sample.HasValue)
             {
-                bool changedTheme = false;
-                if (_cfg.ThemeOverride == "auto")
+                string sampledTheme = _cfg.ThemeOverride == "auto"
+                    ? (sample.Value.IsDark ? "dark" : "light")
+                    : _cfg.ThemeOverride;
+                string sampledFamily = sample.Value.ThemeFamily;
+
+                if (sampledTheme == _lastEffectiveTheme && sampledFamily == _lastThemeFamily)
                 {
-                    string nextTheme = sample.Value.IsDark ? "dark" : "light";
-                    if (nextTheme != _lastEffectiveTheme)
+                    _pendingSampleStreak = 0;
+                }
+                else
+                {
+                    // Require 2 consecutive matching samples (~1s apart) so transient popups or
+                    // window-switch animations can never briefly swap pets/themes!
+                    if (sampledTheme == _pendingSampleTheme && sampledFamily == _pendingSampleFamily)
+                        _pendingSampleStreak++;
+                    else
                     {
-                        _lastEffectiveTheme = nextTheme;
-                        changedTheme = true;
+                        _pendingSampleTheme = sampledTheme;
+                        _pendingSampleFamily = sampledFamily;
+                        _pendingSampleStreak = 1;
+                    }
+
+                    if (_pendingSampleStreak >= 2)
+                    {
+                        _pendingSampleStreak = 0;
+                        _lastEffectiveTheme = sampledTheme;
+                        _lastThemeFamily = sampledFamily;
+                        _cfg.LastEffectiveTheme = sampledTheme;
+                        _cfg.LastThemeFamily = sampledFamily;
+                        SaveConfig();
+                        UpdateTrayStatusText();
+                        PushHostMessage();
                     }
                 }
-                if (sample.Value.ThemeFamily != _lastThemeFamily)
-                {
-                    _lastThemeFamily = sample.Value.ThemeFamily;
-                    changedTheme = true;
-                }
-                if (changedTheme) PushHostMessage();
             }
         }
 

@@ -229,6 +229,7 @@ async function buildOverlayHtml(clips) {
       z-index: 2;
     }
     #runner.faded { opacity: 0.14; }
+    #runner.booting { opacity: 0 !important; visibility: hidden; }
     #birdFlip {
       position: relative;
       width: 116px;

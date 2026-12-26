@@ -14,40 +14,88 @@
     "run": {
       "src": "assets/pets/gemini-chan/run.webp",
       "frames": 6,
-      "fps": 13,
-      "speedPxPerSec": 215
+      "fps": 11,
+      "speedPxPerSec": 148
     },
     "walk": {
       "src": "assets/pets/gemini-chan/walk.webp",
       "frames": 6,
-      "fps": 9,
-      "speedPxPerSec": 84
+      "fps": 8,
+      "speedPxPerSec": 64
     },
     "sit": {
       "src": "assets/pets/gemini-chan/sit.webp",
       "frames": 4,
-      "fps": 3.4,
+      "fps": 2.8,
       "speedPxPerSec": 0
     },
     "react": {
       "src": "assets/pets/gemini-chan/react.webp",
       "frames": 4,
-      "fps": 3.0,
+      "fps": 2.4,
       "map": {
-        "think": [0, 1],
-        "celebrate": [2],
-        "error": [3]
+        "think": [
+          0,
+          1
+        ],
+        "celebrate": [
+          2
+        ],
+        "error": [
+          3
+        ]
       }
     }
   },
   "idleWeights": {
-    "sit": 0.45,
-    "walk": 0.35,
-    "run": 0.20
+    "sit": 0.62,
+    "walk": 0.26,
+    "run": 0.12
+  },
+  "tuning": {
+    "sitDipPx": 14,
+    "runBobPx": 2.6,
+    "walkBobPx": 1.4,
+    "sitMinSec": 7.5,
+    "sitMaxSec": 15,
+    "workingPauseMinSec": 2.6,
+    "workingPauseMaxSec": 4.8,
+    "starOrbitScale": 1,
+    "dustIntervalSec": 0.24
   },
   "particles": {
-    "light": ["106, 122, 232", "218, 126, 190", "222, 168, 72"],
-    "dark": ["149, 167, 255", "242, 146, 184", "240, 198, 120"]
+    "light": [
+      "106, 122, 232",
+      "218, 126, 190",
+      "222, 168, 72"
+    ],
+    "dark": [
+      "149, 167, 255",
+      "242, 146, 184",
+      "240, 198, 120"
+    ]
+  },
+  "videos": {
+    "run": {
+      "src": "assets/pets/gemini-chan/clips/run.webm",
+      "fps": 48,
+      "baseRate": 1
+    },
+    "walk": {
+      "src": "assets/pets/gemini-chan/clips/walk.webm",
+      "fps": 48,
+      "baseRate": 1
+    },
+    "sit": {
+      "src": "assets/pets/gemini-chan/clips/sit.webm",
+      "fps": 48,
+      "baseRate": 1
+    },
+    "think": {
+      "src": "assets/pets/gemini-chan/clips/think.webm",
+      "fps": 48,
+      "baseRate": 1
+    }
   },
   "clipsDir": "assets/pets/gemini-chan/clips"
 }

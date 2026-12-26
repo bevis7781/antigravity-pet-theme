@@ -183,6 +183,17 @@ if (fs.existsSync(petsDir)) {
       const fullSp = path.resolve(PLUGIN_DIR, sp.src || '');
       if (!fs.existsSync(fullSp)) errors.push(`Pet Pack "${dirName}" missing sprite "${k}": ${sp.src}`);
     }
+    for (const [k, vid] of Object.entries(pet.videos || {})) {
+      const fullVid = path.resolve(PLUGIN_DIR, vid.src || '');
+      if (!fs.existsSync(fullVid)) {
+        errors.push(`Pet Pack "${dirName}" missing video clip "${k}": ${vid.src}`);
+      } else {
+        const vs = fs.statSync(fullVid).size;
+        if (vs === 0 || vs > 4 * 1024 * 1024) {
+          errors.push(`Pet Pack "${dirName}" video clip "${k}" invalid size (${(vs / 1024).toFixed(1)} KiB)`);
+        }
+      }
+    }
     if (pet.licenseScope && pet.licenseScope !== 'MIT') {
       const noticePath = path.resolve(PLUGIN_DIR, pet.noticeFile || '');
       if (!pet.noticeFile || !fs.existsSync(noticePath)) {

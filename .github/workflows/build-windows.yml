@@ -47,6 +47,9 @@ jobs:
       - name: Run theme WCAG contrast & asset safety checks (full)
         run: npm run check
 
+      - name: Run workspace compliance & packaging doctor (CI mode)
+        run: npm run doctor -- --ci
+
       - name: Package self-contained Windows x64 full archive
         shell: pwsh
         run: |

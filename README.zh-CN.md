@@ -35,9 +35,9 @@
 
 | 特性 | 说明 |
 | :--- | :--- |
-| ✨ **自由换宠（Pet Pack）** | 系统托盘一键切换或**跟随当前主题自动联动**：**Gemini 娘 · 幼体**（空闲自主在坐发呆/慢走/小跑间切换，干活元气奔跑带四角星尾迹）与 **澄湖水彩小鸟**（白昼山雀/暗夜猫头鹰）。 |
+| ✨ **自由换宠（Pet Pack）** | 系统托盘一键切换或**跟随当前主题自动联动**：**Gemini 娘 · 幼体**（**48fps 透明 WebM** 坐姿发呆/慢走/奔跑/托腮思考循环 + 四角星尾迹 + 精灵帧即时降级）与 **澄湖水彩小鸟**（白昼山雀/暗夜猫头鹰）。 |
 | 🎨 **两套护眼日夜双模式主题** | **星穹双子 · Gemini 娘**（月白星雾 `#f5f4fa` / 深空靛蓝 `#151624` + 成体侧构图主页壁纸）与 **澄湖青岚 · Mist Lake**（温润云纸 / 深夜湖炭），均全量通过 **WCAG AA** 校验。 |
-| 🪶 **随启随停 & 表面自愈** | 官方 Sidecar 自动启停、**100% 点击穿透**、光标靠近淡隐至 14%；内置锁屏/休眠/显示器变化与 `D3DImage` 帧心跳自愈，长时间挂机或重开客户端不消失。 |
+| 🪶 **多行自适应 & 零闪回自愈** | 精准锁定原生 `surface-composer` 输入卡片，随多行输入实时平滑抬升；**100% 点击穿透**、切窗零闪猫头鹰、光标靠近淡隐至 14%，并在锁屏/休眠/切屏后自动重建表面。 |
 | 🛡️ **100% 官方合规、纯本地** | 仅使用官方插件能力（`themes`、`hooks.json`、`sidecar.json`、可选 MCP App）。**零 CDP、零修改 `app.asar`、零读取输入文本、零联网遥测**。 |
 
 ---
@@ -98,7 +98,9 @@ cd antigravity-pet-theme
 
 npm install
 npm run build          # 打包 MCP Server、轻量 overlay.html 并编译 .NET 10 浮窗
-npm run check          # 校验 WCAG AA 对比度、SVG 安全白名单与全部 Pet Pack 清单
+npm run check          # 校验 WCAG AA 对比度、SVG 安全白名单与全部 Pet Pack 素材
+npm run doctor         # 一键全量体检（零注入红线、打包新鲜度、署名卫生与实机浮窗状态）
+npm run tweak          # 本地可视化调参台（按 F5 呼出实时滑块并一键写回 pet.json）
 npm run install:local  # 无锁热同步到 ~/.gemini/config/plugins/mist-lake-owl/
 ```
 
@@ -147,4 +149,4 @@ Google Antigravity（100% 官方插件机制 — 零补丁、零 CDP）
 ## 开源协议
 
 - **代码、.NET 10 浮窗引擎、多宠物包框架与澄湖原创素材**：基于 [MIT License](LICENSE) 开源。
-- **Gemini 娘同人衍生美术（`assets/pets/gemini-chan/*.webp` 与 `assets/gemini-chan/home-*.webp`）**：不纳入 MIT 商用转授范围，仅随本免费开源插件作署名非商业同人展示，详见 [NOTICE.md](plugins/mist-lake-owl/assets/pets/gemini-chan/NOTICE.md) 与 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+- **Gemini 娘同人衍生美术（`assets/pets/gemini-chan/*.webp`、`assets/pets/gemini-chan/clips/*.webm` 与 `assets/gemini-chan/home-*.webp`）**：不纳入 MIT 商用转授范围，仅随本免费开源插件作署名非商业同人展示，详见 [NOTICE.md](plugins/mist-lake-owl/assets/pets/gemini-chan/NOTICE.md) 与 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
