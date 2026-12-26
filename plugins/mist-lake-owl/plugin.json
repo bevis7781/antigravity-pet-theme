@@ -1,8 +1,8 @@
 {
   "name": "mist-lake-owl",
   "displayName": "Mist Lake & Gemini 娘 · Antigravity Pet & Themes",
-  "description": "Curated eye-friendly dual-mode themes (Mist Lake watercolor & Gemini-chan Starlight) with an extensible zero-injection 60fps composer pet engine supporting watercolor birds and chibi humanoid running/walking/daydreaming packs.",
-  "version": "1.1.0",
+  "description": "Curated eye-friendly dual-mode themes (Mist Lake watercolor & Gemini-chan Starlight) with an extensible zero-injection composer pet engine supporting 48fps transparent WebM chibi animations and 60fps watercolor birds.",
+  "version": "1.2.0",
   "author": {
     "name": "bevis7781",
     "url": "https://github.com/bevis7781"

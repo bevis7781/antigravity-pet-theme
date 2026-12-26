@@ -84,10 +84,16 @@ jobs:
           $template = @'
           ## Mist Lake & Gemini-chan · Antigravity Pet & Themes (__TAG__)
 
-          Zero-injection extensible 60fps composer pet packs (Chibi Gemini-chan running/walking/daydreaming + Mist Lake watercolor birds) and two eye-friendly Light & Dark themes for Google Antigravity.
+          Zero-injection extensible composer pet packs (**48fps transparent WebM** Chibi Gemini-chan + 60fps Mist Lake watercolor birds) and two eye-friendly Light & Dark WCAG AA themes for Google Antigravity.
+
+          ### Highlights in __TAG__
+          - **48fps Transparent WebM Animation Loops**: Upgraded Chibi Gemini-chan with dedicated VP9 alpha WebM loops for sitting daydream, walking, running, and chin-rest thinking (with instant sprite fallback).
+          - **Adaptive Multi-Line Composer Tracking**: Locks onto Antigravity's native `surface-composer` card via read-only UIA 3.0 and lifts smoothly as multi-line prompts grow, with zero wrong-pet flash on window switches.
+          - **Visual Tweak Workbench & Doctor Gate**: Added local `npm run tweak` (press `F5` for live tuning sliders & write-back to `pet.json`) and `npm run doctor` zero-injection compliance / packaging health gate.
+          - **D3DImage Self-Healing**: Automatically detects and recovers lost overlay surfaces after Windows sleep, lock screen, or display changes.
 
           ### Included Archives (Built transparently by GitHub Actions)
-          - **`mist-lake-owl-win-x64.zip`** — **Windows 10/11 Full Edition** (Both dual themes + self-contained 60fps switchable composer pet engine + optional MCP timeline panel; **no .NET SDK or Runtime required**).
+          - **`mist-lake-owl-win-x64.zip`** — **Windows 10/11 Full Edition** (Both dual themes + self-contained switchable composer pet engine with 48fps WebM & WebGL packs + optional MCP timeline panel; **no .NET SDK or Runtime required**).
           - **`mist-lake-owl-theme-only.zip`** — **macOS / Linux / Windows Theme-Only Edition** (Both dual themes + optional MCP timeline panel; lightweight bundle).
           - **`SHA256SUMS.txt`** — SHA-256 verification checksums.
 
@@ -96,7 +102,7 @@ jobs:
           > Install the Mist Lake & Gemini-chan plugin from https://github.com/bevis7781/antigravity-pet-theme/releases/latest: download `mist-lake-owl-win-x64.zip` on Windows (or `mist-lake-owl-theme-only.zip` on macOS/Linux), extract it directly into `~/.gemini/config/plugins/mist-lake-owl/` so `plugin.json` sits at `~/.gemini/config/plugins/mist-lake-owl/plugin.json`, and tell me when it's ready to enable in Plugins.
 
           ### Artwork Notice
-          Code, overlay host, Pet Pack framework, and Mist Lake artwork are MIT licensed. Gemini-chan character design credit belongs to Bilibili creator [ZipZipPipe](https://space.bilibili.com/4168597); the bundled Gemini-chan derivative sprites and wallpapers are for personal & non-commercial community use (not sublicensed under MIT for commercial use).
+          Code, overlay host, Pet Pack framework, and Mist Lake artwork are MIT licensed. Gemini-chan character design credit belongs to Bilibili creator [ZipZipPipe](https://space.bilibili.com/4168597); the bundled Gemini-chan derivative sprites, 48fps WebM clips (`clips/*.webm`), and wallpapers are for personal & non-commercial community use (not sublicensed under MIT for commercial use).
           '@
           $notes = $template.Replace('__TAG__', $tag)
           Set-Content -Path dist/RELEASE_NOTES.md -Value $notes -Encoding utf8
